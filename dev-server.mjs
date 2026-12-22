@@ -7,7 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { join, extname, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-process.env.RASS_DEV_MEMORY = '1';
+// Uses an in-memory store unless a real database URL is given (REDIS_URL=...)
+if (!process.env.REDIS_URL) process.env.RASS_DEV_MEMORY = '1';
 process.env.ADMIN_PASSWORD ||= 'rass-local-test';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(ROOT, 'public');

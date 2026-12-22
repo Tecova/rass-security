@@ -1,13 +1,29 @@
-// Storage for enquiries: Upstash Redis over its REST API (free tier, added from the Vercel dashboard).
-// Vercel's Upstash integration provides KV_REST_API_URL / KV_REST_API_TOKEN
-// (older setups: UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
+// Storage for enquiries. Works with whichever free database is connected in the Vercel dashboard:
+//  - "Redis" (Redis Cloud) from Vercel Marketplace: provides REDIS_URL (redis:// or rediss://)
+//  - "Upstash for Redis": provides KV_REST_API_URL / KV_REST_API_TOKEN
+//    (older setups: UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN)
 // For local testing only, RASS_DEV_MEMORY=1 keeps data in memory instead.
 
+const REDIS_URL = process.env.REDIS_URL || process.env.KV_URL || '';
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const DEV_MEMORY = process.env.RASS_DEV_MEMORY === '1';
 
-export const storeReady = () => DEV_MEMORY || Boolean(URL_ && TOKEN);
+export const storeReady = () => DEV_MEMORY || Boolean(REDIS_URL) || Boolean(URL_ && TOKEN);
+
+// One shared connection per server instance, reused between requests
+async function tcpClient() {
+  if (!globalThis.__rassRedis) {
+    globalThis.__rassRedis = (async () => {
+      const { createClient } = await import('redis');
+      const client = createClient({ url: REDIS_URL, socket: { connectTimeout: 8000, reconnectStrategy: n => (n > 3 ? false : 500) } });
+      client.on('error', err => console.error('redis error:', err.message));
+      await client.connect();
+      return client;
+    })().catch(err => { globalThis.__rassRedis = null; throw err; });
+  }
+  return globalThis.__rassRedis;
+}
 
 // ---------- in-memory store (local development only) ----------
 const mem = globalThis.__rassMem || (globalThis.__rassMem = { kv: new Map(), z: new Map(), exp: new Map() });
@@ -35,6 +51,11 @@ function memCmd([cmd, ...a]) {
 // Run several Redis commands in one request; returns their results in order.
 export async function redis(...commands) {
   if (DEV_MEMORY) return commands.map(memCmd);
+  if (REDIS_URL) {
+    const client = await tcpClient();
+    // Commands sent together are pipelined automatically by the client
+    return Promise.all(commands.map(c => client.sendCommand(c.map(String))));
+  }
   if (!URL_ || !TOKEN) throw Object.assign(new Error('Database not connected'), { code: 'NO_DB' });
   const r = await fetch(URL_.replace(/\/+$/, '') + '/pipeline', {
     method: 'POST',

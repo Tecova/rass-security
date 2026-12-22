@@ -4,6 +4,9 @@
   "description": "Website for Riseup Antenna Security Services (RASS)",
   "type": "module",
   "engines": { "node": ">=18" },
+  "dependencies": {
+    "redis": "4.7.1"
+  },
   "scripts": {
     "build": "node src/build.mjs",
     "dev": "node dev-server.mjs"
