@@ -1,0 +1,419 @@
+// Builds the RASS website into ./public from content/site.json.
+// Run: node src/build.mjs   (Vercel runs this automatically on every push)
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'public');
+const read = p => readFileSync(join(ROOT, p), 'utf8');
+
+// ---------- helpers ----------
+const esc = v => String(v ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// *word* in a title becomes the yellow highlighted part
+const hl = v => esc(v).replace(/\*([^*]+)\*/g, '<span>$1</span>');
+const plain = v => String(v ?? '').replace(/\*/g, '');
+// Images may be saved by the editor as "/assets/uploads/x.jpg"; keep paths relative
+const img = v => esc(String(v || '').replace(/^\/+/, ''));
+const list = v => (Array.isArray(v) ? v : []);
+const digits = v => String(v || '').replace(/\D/g, '');
+// Kenyan numbers: 07xx / 01xx -> +2547xx / +2541xx
+const intl = v => { const d = digits(v); return d.startsWith('254') ? d : d.startsWith('0') ? '254' + d.slice(1) : d; };
+const telHref = v => 'tel:+' + intl(v);
+const waHref = (num, msg) => `https://wa.me/${intl(num)}` + (msg ? `?text=${encodeURIComponent(msg)}` : '');
+const arrow = '<svg width="22" height="14"><use href="#i-arrow"/></svg>';
+const moreArrow = '<svg height="14"><use href="#i-arrow"/></svg>';
+const waIcon = (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3 0 .1 0 .7-.4 1.3Z"/></svg>`;
+const heading = (label, title, cls = '') => `<div class="heading${cls ? ' ' + cls : ''}"><h3>${esc(label)}</h3><h2>${hl(title)}</h2></div>`;
+const ICONS = ['guard', 'dog', 'cam', 'bell', 'vip', 'search', 'finger', 'bolt', 'gps', 'clip', 'event', 'shield'];
+// Approximate map positions on the Kenya outline for common towns
+const TOWN_XY = {
+  nairobi: [185, 250], mombasa: [255, 360], kisumu: [85, 215], nakuru: [145, 200], eldoret: [110, 155],
+  thika: [200, 230], kiambu: [190, 238], machakos: [205, 265], nyeri: [190, 205], meru: [225, 195],
+  malindi: [285, 325], kitale: [95, 130], naivasha: [160, 228], kakamega: [80, 180], kericho: [115, 215],
+  garissa: [295, 230], embu: [212, 215], kisii: [95, 240], nanyuki: [200, 190], kilifi: [275, 340], narok: [135, 250]
+};
+
+// ---------- sections ----------
+function render(c) {
+  const ct = c.contact || {};
+  const wa = waHref(ct.whatsapp, ct.whatsapp_message);
+  const siteUrl = String(c.seo?.site_url || '').replace(/\/+$/, '');
+  const shareImg = c.seo?.share_image ? `${siteUrl}/${img(c.seo.share_image)}` : '';
+  const svcTitles = list(c.services?.items).map(s => s.title);
+
+  const slides = list(c.hero?.slides).map((s, i) => {
+    const active = i === 0 ? ' active' : '';
+    const body = `
+    <div class="slide-detail">
+      <h2>${esc(s.eyebrow)}</h2>
+      <h1>${hl(s.title)}</h1>
+      <p>${esc(s.text)}</p>
+      ${s.button_label ? `<div><a href="${esc(s.button_link || '#contact')}" class="btn">${esc(s.button_label)} ${arrow}</a></div>` : ''}
+    </div>`;
+    if (s.layout === 'background') {
+      return `  <div class="slide${active}" style="background-image:url('${img(s.image)}');background-position:${esc(s.image_position || 'center')}">${body}
+  </div>`;
+    }
+    return `  <div class="slide${active} cutout" style="--slide-img:url('${img(s.image)}');--slide-pos:${esc(s.image_position || 'center')}">
+    <img class="guard-cut" src="${img(s.image)}" alt="${esc(plain(s.title))}" style="object-position:${esc(s.image_position || 'center')}">${body}
+  </div>`;
+  }).join('\n');
+  const dots = list(c.hero?.slides).map((_, i) => `<button${i === 0 ? ' class="active"' : ''} aria-label="Slide ${i + 1}"></button>`).join('');
+  const vtext = [...String(c.hero?.side_text || '')].map(ch => ch === ' ' ? '<span class="gap"></span>' : `<span>${esc(ch)}</span>`).join('');
+
+  const stats = list(c.stats).map(s => `    <div class="stat"><strong>${esc(s.value)}<em>${esc(s.suffix)}</em></strong><span>${esc(s.label)}</span></div>`).join('\n');
+
+  const a = c.about || {};
+  const checks = list(a.checks).map(x => `          <li>${esc(x)}</li>`).join('\n');
+
+  const sv = c.services || {};
+  const tiles = list(sv.tiles).map(t => `      <a href="#svc-list" class="tile ${t.size === 'narrow' ? 'w40' : 'w60'}" style="background-image:url('${img(t.image)}');background-position:${esc(t.image_position || 'center')}"><span>${esc(t.label)}</span></a>`).join('\n');
+  const svcItems = list(sv.items).map((s, i) => {
+    const icon = ICONS.includes(s.icon) ? s.icon : 'shield';
+    return `      <div class="svc reveal"><span class="no">${String(i + 1).padStart(2, '0')}</span><div class="top"><div class="ico"><svg width="24" height="24"><use href="#i-${icon}"/></svg></div><h4>${esc(s.title)}</h4></div>
+        <ul>${list(s.points).map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`;
+  }).join('\n');
+
+  const team = list(c.team?.members).map(m => `      <div class="g-item"><div class="g-box" style="background-image:url('${img(m.image)}');background-position:${esc(m.image_position || 'center')}"><div class="cap"><h4>${esc(m.title)}</h4><a href="#services">View More</a></div></div></div>`).join('\n');
+
+  const why = list(c.why?.items).map((w, i) => `      <div class="why-item reveal"><span class="num">${String(i + 1).padStart(2, '0')}</span><h4>${esc(w.title)}</h4><p>${esc(w.text)}</p></div>`).join('\n');
+  const steps = list(c.steps?.items).map(s => `      <div class="step"><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div>`).join('\n');
+
+  const st = c.stories || {};
+  const quotes = list(st.items).map((q, i) => `        <div class="quote${i === 0 ? ' active' : ''}"><p>"${esc(q.quote)}"</p><div class="who"><b>${esc(q.name)}</b>${q.place ? ' · ' + esc(q.place) : ''}</div></div>`).join('\n');
+  const qdots = list(st.items).map((_, i) => `<button${i === 0 ? ' class="active"' : ''} aria-label="Story ${i + 1}"></button>`).join('');
+
+  const inds = list(c.industries?.items).map(x => `      <div class="ind"><span class="e">${esc(x.emoji)}</span>${esc(x.name)}</div>`).join('\n');
+
+  const cv = c.coverage || {};
+  const towns = list(cv.towns).map(t => `        <div class="town">${esc(t.name)} ${t.badge ? `<small>${esc(t.badge)}</small>` : ''}</div>`).join('\n');
+  const dotsMap = list(cv.towns).map(t => {
+    const key = Object.keys(TOWN_XY).find(k => String(t.name).toLowerCase().includes(k));
+    if (!key) return '';
+    const [x, y] = TOWN_XY[key];
+    const label = String(t.name).replace(/\s*\(.*?\)\s*/g, '').split('&')[0].trim();
+    return `        <circle class="map-dot" cx="${x}" cy="${y}" r="${key === 'nairobi' ? 9 : 7}"/><text class="map-label" x="${x + 10}" y="${y - 6}">${esc(label)}</text>`;
+  }).join('\n');
+
+  const cr = c.careers || {};
+  const jobs = list(cr.jobs).map(j => `      <div class="job"><div><b>${esc(j.title)}</b><span>${esc(j.details)}</span></div><a href="#contact" data-apply="${esc(j.title)}">Apply →</a></div>`).join('\n');
+
+  const faqs = list(c.faq?.items).map(f => `      <details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('\n');
+
+  const socialNames = { facebook: ['Facebook', 'f'], x: ['X', 'X'], linkedin: ['LinkedIn', 'in'], instagram: ['Instagram', 'ig'], tiktok: ['TikTok', 'tk'], youtube: ['YouTube', 'yt'] };
+  const socials = Object.entries(c.social || {}).filter(([, url]) => /^https?:\/\//.test(String(url || '').trim()))
+    .map(([k, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(socialNames[k]?.[0] || k)}">${esc(socialNames[k]?.[1] || k)}</a>`).join('');
+
+  const options = [...svcTitles, 'Job Application', 'Other'].map(t => `<option>${esc(t)}</option>`).join('');
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(ct.map_search || 'Nairobi, Kenya')}&z=13&output=embed`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(c.seo?.title)}</title>
+<meta name="description" content="${esc(c.seo?.description)}">
+<link rel="icon" href="${img(c.company?.logo)}">
+${siteUrl ? `<link rel="canonical" href="${esc(siteUrl)}/">` : ''}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(c.seo?.title)}">
+<meta property="og:description" content="${esc(c.seo?.description)}">
+${siteUrl ? `<meta property="og:url" content="${esc(siteUrl)}/">` : ''}
+${shareImg ? `<meta property="og:image" content="${shareImg}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+${read('src/page.css')}</style>
+</head>
+<body>
+
+${read('src/icons.html')}
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="container nav">
+    <a href="#home" class="logo">
+      <img src="${img(c.company?.logo)}" alt="${esc(c.company?.short_name)} logo">
+      <div><b>${esc(c.company?.short_name)}</b><small>${esc(c.company?.full_name)}</small></div>
+    </a>
+    <ul id="menu">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#guards">Our Team</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#careers">Careers</a></li>
+      <li><a href="#contact">Contact Us</a></li>
+    </ul>
+    <div class="cta">
+      <a href="#contact" class="btn gold">Free Quote</a>
+      <button class="burger" aria-label="Open menu" onclick="document.getElementById('menu').classList.toggle('open')"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO SLIDER ================= -->
+<section class="hero" id="home" aria-roledescription="carousel" aria-label="${esc(c.company?.short_name)} highlights">
+${slides}
+  <div class="hero-dots" aria-label="Choose slide">${dots}</div>
+  <div class="hero-vtext" aria-hidden="true">${vtext}</div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="stats">
+  <div class="container grid">
+${stats}
+  </div>
+</section>
+
+<!-- ================= WELCOME / ABOUT ================= -->
+<section class="welcome layout_padding" id="about">
+  <div class="row">
+    <div class="img-col reveal"><img src="${img(a.image)}" alt="${esc(a.image_alt)}" style="object-position:${esc(a.image_position || 'center')}"></div>
+    <div class="text-col reveal">
+      <div>
+        ${heading(a.label, a.heading)}
+        <p>${esc(a.text)}</p>
+        <ul class="checks">
+${checks}
+        </ul>
+        <div class="mv">
+          <div><h4>Our Mission</h4><p>${esc(a.mission)}</p></div>
+          <div><h4>Our Vision</h4><p>${esc(a.vision)}</p></div>
+        </div>
+        <a href="#contact" class="more">Read More ${moreArrow}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="services" id="services">
+  <div class="container">
+    ${heading(sv.label, sv.heading, 'short')}
+    <div class="mosaic">
+${tiles}
+    </div>
+
+    <div class="svc-grid" id="svc-list">
+${svcItems}
+      <div class="svc reveal" style="background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center">
+        <h4 style="color:#fff">${esc(sv.cta_title)}</h4>
+        <p style="color:#c3cde6;font-size:.92rem;margin-top:8px">${esc(sv.cta_text)}</p>
+        <a href="#contact" class="more light" style="margin-top:16px">Get a Free Quote ${moreArrow}</a>
+      </div>
+    </div>
+    <div class="center-btn"><a href="#contact" class="more">Read More ${moreArrow}</a></div>
+  </div>
+</section>
+
+<!-- ================= OUR TEAM (carousel) ================= -->
+<section class="guards layout_padding" id="guards">
+  ${heading(c.team?.label, c.team?.heading, 'center')}
+  <div class="track-wrap">
+    <button class="arrow prev" aria-label="Previous"><svg width="22" height="14"><use href="#i-arrow-l"/></svg></button>
+    <div class="track" id="guardTrack">
+${team}
+    </div>
+    <button class="arrow next" aria-label="Next">${arrow}</button>
+  </div>
+  <div class="center-btn"><a href="#careers" class="more">Join Our Team ${moreArrow}</a></div>
+</section>
+
+<!-- ================= WHY US ================= -->
+<section class="why layout_padding" id="why">
+  <div class="container">
+    ${heading(c.why?.label, c.why?.heading, 'center')}
+    <div class="why-grid">
+${why}
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section class="process layout_padding">
+  <div class="container">
+    ${heading(c.steps?.label, c.steps?.heading, 'center')}
+    <div class="steps">
+${steps}
+    </div>
+  </div>
+</section>
+${list(st.items).length ? `
+<!-- ================= SUCCESS STORIES ================= -->
+<section class="story">
+  <div class="box reveal">
+    <div class="img" role="img" aria-label="${esc(c.company?.short_name)} security officer" style="background-image:url('${img(st.image)}');background-position:${esc(st.image_position || 'center')}"></div>
+    <div class="txt">
+      ${heading(st.label, st.heading)}
+      <div class="quotes">
+${quotes}
+      </div>
+      <div class="q-dots">${qdots}</div>
+      ${st.note ? `<small class="note">${esc(st.note)}</small>` : ''}
+      <a href="#contact" class="more">Read More ${moreArrow}</a>
+    </div>
+  </div>
+</section>` : ''}
+
+<!-- ================= INDUSTRIES ================= -->
+<section class="industries layout_padding">
+  <div class="container">
+    ${heading(c.industries?.label, c.industries?.heading, 'center')}
+    <div class="ind-grid">
+${inds}
+    </div>
+  </div>
+</section>
+
+<!-- ================= COVERAGE ================= -->
+<section class="coverage" id="coverage" style="padding-bottom:80px">
+  <div class="container row">
+    <div class="reveal">
+      ${heading(cv.label, cv.heading)}
+      <p style="margin-top:14px">${esc(cv.text)}</p>
+      <div class="towns">
+${towns}
+      </div>
+    </div>
+    <div class="map-box reveal">
+      <svg viewBox="0 0 400 420" aria-label="Map of Kenya showing branches">
+        <path d="M70 40 L190 30 L230 70 L300 60 L360 40 L345 150 L330 200 L340 260 L300 300 L270 340 L245 390 L210 360 L150 320 L110 290 L80 250 L60 200 L45 150 L55 90 Z" fill="#1d4ed8" opacity=".45"/>
+        <path d="M70 40 L190 30 L230 70 L300 60 L360 40 L345 150 L330 200 L340 260 L300 300 L270 340 L245 390 L210 360 L150 320 L110 290 L80 250 L60 200 L45 150 L55 90 Z" fill="none" stroke="#ffd100" stroke-width="2" stroke-dasharray="4 4"/>
+${dotsMap}
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA BAND ================= -->
+<section class="band">
+  <div class="container">
+    <div>
+      <h2>${esc(c.band?.heading)}</h2>
+      <p>${esc(c.band?.text)}</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a href="${telHref(ct.call)}" class="btn">Call ${esc(ct.call)} ${arrow}</a><a href="${esc(wa)}" target="_blank" rel="noopener" class="btn" style="background:#25d366">${waIcon()} WhatsApp Us</a></div>
+  </div>
+</section>
+
+<!-- ================= CAREERS ================= -->
+<section class="careers layout_padding" id="careers">
+  <div class="container row">
+    <div class="reveal">
+      ${heading(cr.label, cr.heading)}
+      <p style="margin-top:16px">${esc(cr.text)}</p>
+      ${cr.warning ? `<p style="margin-top:12px;font-size:.92rem"><b style="color:#c8102e">Note:</b> ${esc(cr.warning)}</p>` : ''}
+    </div>
+    <div class="jobs reveal">
+${jobs}
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="faq layout_padding">
+  <div class="container">
+    ${heading(c.faq?.label, c.faq?.heading, 'center')}
+    <div class="faq-list">
+${faqs}
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT (map + form) ================= -->
+<section class="contact" id="contact">
+  <div class="row">
+    <div class="map">
+      <iframe title="${esc(c.company?.short_name)} office location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(mapSrc)}"></iframe>
+    </div>
+    <div class="form-side" style="background-image:url('${img(ct.form_background)}');background-position:${esc(ct.form_background_position || 'center')}">
+      <div class="contact-box">
+        <div class="heading short"><h3>Contact</h3></div>
+        <h3 style="margin-top:12px">${esc(ct.form_heading || 'Request a Free Quote')}</h3>
+        <form id="quoteForm" data-type="quote" novalidate>
+          <input type="text" name="name" placeholder="Your Name" required maxlength="100" autocomplete="name">
+          <input type="email" name="email" placeholder="Email" maxlength="150" autocomplete="email">
+          <input type="tel" name="phone" placeholder="Phone Number" required maxlength="30" autocomplete="tel">
+          <select name="service" required>
+            <option value="">Service Needed</option>
+            ${options}
+          </select>
+          <textarea name="message" placeholder="Message" maxlength="2000"></textarea>
+          <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn" type="submit">Submit</button>
+          <div class="form-msg" role="status" aria-live="polite"></div>
+          <div class="emergency"><span>24/7 Call Line</span><a href="${telHref(ct.call)}">${esc(ct.call)}</a></div>
+          <a class="emergency" style="background:#25d366;margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener"><span>Chat on WhatsApp</span><span>${esc(ct.whatsapp)}</span></a>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INFO (black) ================= -->
+<section class="info layout_padding">
+  <div class="container row">
+    <div>
+      <div class="logo"><img src="${img(c.company?.logo)}" alt="${esc(c.company?.short_name)} logo"><div><b>${esc(c.company?.short_name)}</b></div></div>
+      <p>${esc(c.footer?.about_text)}</p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <ul><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#services">Services</a></li><li><a href="#guards">Our Team</a></li><li><a href="#careers">Careers</a></li><li><a href="#contact">Contact Us</a></li></ul>
+    </div>
+    <div class="addr">
+      <h3>Address</h3>
+      <div><svg width="18" height="18"><use href="#i-pin"/></svg><span>${esc(ct.address)}${ct.po_box ? '<br>' + esc(ct.po_box) : ''}</span></div>
+      <a href="${telHref(ct.call)}"><svg width="18" height="18"><use href="#i-phone"/></svg><span>Call: ${esc(ct.call)}</span></a>
+      <a href="${esc(wa)}" target="_blank" rel="noopener">${waIcon()}<span>WhatsApp: ${esc(ct.whatsapp)}</span></a>
+      <a href="mailto:${esc(ct.email)}"><svg width="18" height="18"><use href="#i-mail"/></svg><span>Email: ${esc(ct.email)}</span></a>
+      <div><svg width="18" height="18"><use href="#i-clock"/></svg><span>${esc(ct.office_hours)}${ct.hours_note ? '<br>' + esc(ct.hours_note) : ''}</span></div>
+    </div>
+    <div class="news">
+      <h3>Newsletter</h3>
+      <form id="newsForm" data-type="newsletter" novalidate>
+        <input type="email" name="email" placeholder="Enter your email" required maxlength="150" autocomplete="email">
+        <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn" type="submit">Subscribe</button>
+        <div class="form-msg" role="status" aria-live="polite"></div>
+      </form>
+      ${socials ? `<div class="social">${socials}</div>` : ''}
+    </div>
+  </div>
+</section>
+<div class="footer">© <span id="yr"></span> ${esc(c.company?.full_name)} (${esc(c.company?.short_name)}). All Rights Reserved.<a class="staff" href="/admin/" rel="nofollow">Staff login</a></div>
+
+<!-- Floating WhatsApp -->
+<a class="wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat with ${esc(c.company?.short_name)} on WhatsApp" title="Chat with us on WhatsApp">
+  ${waIcon(30)}
+</a>
+
+<script>
+  window.RASS = ${JSON.stringify({ whatsapp: intl(ct.whatsapp), company: c.company?.short_name || 'RASS' }).replace(/</g, '\\u003c')};
+${read('src/site.js')}
+</script>
+</body>
+</html>
+`;
+}
+
+// ---------- build ----------
+const content = JSON.parse(read('content/site.json'));
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, 'index.html'), render(content));
+cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true });
+if (existsSync(join(ROOT, 'admin'))) cpSync(join(ROOT, 'admin'), join(OUT, 'admin'), { recursive: true });
+
+const siteUrl = String(content.seo?.site_url || '').replace(/\/+$/, '');
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n${siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : ''}`);
+if (siteUrl) {
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`);
+}
+console.log('Built public/ from content/site.json');

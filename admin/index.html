@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>RASS Admin</title>
+<link rel="icon" href="/assets/rass-logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--header:#0d1b3e;--navy:#0a1f5c;--blue:#1d4ed8;--gold:#ffd100;--ink:#0c0b09;--text:#3d4250;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f6fb;--green:#25d366;--red:#c8102e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Open Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit}
+  h1,h2,h3{font-family:'Roboto',sans-serif;color:var(--ink)}
+  header{background:var(--header);color:#fff}
+  .bar{max-width:1180px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand img{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
+  .brand b{font-family:'Roboto';font-size:1.15rem;letter-spacing:.05em;display:block;line-height:1.1}
+  .brand small{color:#aab6d3;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+  .links{display:flex;gap:8px;flex-wrap:wrap}
+  .links a,.links button{color:#fff;text-decoration:none;font-size:.88rem;padding:8px 12px;border:1px solid rgba(255,255,255,.25);background:transparent;cursor:pointer}
+  .links a:hover,.links button:hover{background:rgba(255,255,255,.1)}
+  .links .gold{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
+  main{max-width:1180px;margin:0 auto;padding:24px 16px 60px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;background:var(--blue);color:#fff;border:0;cursor:pointer;font-weight:600;text-decoration:none}
+  .btn:hover{background:var(--navy)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--navy)}
+
+  /* Login */
+  .login{max-width:400px;margin:8vh auto;background:#fff;padding:34px;border-top:4px solid var(--gold);box-shadow:0 10px 30px rgba(10,31,92,.08)}
+  .login h1{font-size:1.35rem;margin-bottom:6px}
+  .login p{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:6px}
+  input[type=password],input[type=search],select,textarea{width:100%;padding:11px 12px;border:1px solid #cfd5e1;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+  .login .btn{width:100%;margin-top:14px}
+  .err{color:var(--red);font-size:.88rem;margin-top:12px;min-height:1.2em}
+
+  /* Dashboard */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .top h1{font-size:1.5rem}
+  .top p{color:var(--muted);font-size:.9rem}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:#fff;padding:16px;border:1px solid var(--line);border-left:4px solid var(--blue)}
+  .kpi b{display:block;font-family:'Roboto';font-size:1.7rem;color:var(--ink);line-height:1.1}
+  .kpi span{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .kpi.new{border-left-color:var(--gold)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);background:#fff}
+  .tabs button{border:0;background:transparent;padding:9px 14px;cursor:pointer;font-size:.88rem;color:var(--text)}
+  .tabs button.on{background:var(--navy);color:#fff}
+  .tools input[type=search]{flex:1;min-width:200px}
+  .list{display:grid;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:10px 18px}
+  .card.is-new{border-left:4px solid var(--gold)}
+  .card h3{font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;font-family:'Open Sans';font-weight:700}
+  .pill.new{background:#fff4c2;color:#7a5b00}.pill.contacted{background:#dbeafe;color:#1e3a8a}.pill.won{background:#dcfce7;color:#14532d}.pill.closed{background:#eceef2;color:#4b5563}
+  .pill.newsletter{background:#ede9fe;color:#4c1d95}
+  .meta{font-size:.86rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+  .meta b{color:var(--ink);font-weight:600}
+  .msg{grid-column:1/-1;background:var(--bg);padding:10px 12px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}
+  .actions a,.actions button{font-size:.82rem;padding:7px 11px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .actions .wa{background:var(--green);border-color:var(--green);color:#fff}
+  .actions .call{background:var(--blue);border-color:var(--blue);color:#fff}
+  .actions .del{color:var(--red)}
+  .row2{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row2 select{width:auto;padding:7px 10px;font-size:.86rem}
+  .row2 textarea{flex:1;min-width:220px;min-height:38px;padding:7px 10px;font-size:.86rem;resize:vertical}
+  .row2 .saved{font-size:.8rem;color:#1f8a4c}
+  .empty,.notice{background:#fff;border:1px dashed #cfd5e1;padding:30px;text-align:center;color:var(--muted)}
+  .notice{border-style:solid;border-left:4px solid var(--red);text-align:left;color:var(--text)}
+  .notice h3{margin-bottom:6px}
+  .hidden{display:none !important}
+  @media (max-width:760px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .card{grid-template-columns:1fr}
+    .actions{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="/admin/"><img src="/assets/rass-logo.webp" alt="RASS logo"><div><b>RASS Admin</b><small>Riseup Antenna Security Services</small></div></a>
+    <nav class="links">
+      <a href="/" target="_blank" rel="noopener">View website</a>
+      <a href="/admin/cms/" class="gold">Edit website</a>
+      <button id="logout" class="hidden" type="button">Log out</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Login -->
+  <section id="loginView" class="login">
+    <h1>Admin sign in</h1>
+    <p>Enter the admin password to see enquiries sent from the website.</p>
+    <form id="loginForm">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Sign in</button>
+      <div class="err" id="loginErr" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash" class="hidden">
+    <div class="top">
+      <div><h1>Client enquiries</h1><p id="updated">Loading…</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" id="refresh" type="button">↻ Refresh</button>
+        <button class="btn ghost" id="csv" type="button">⬇ Download CSV</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi new"><b id="kNew">0</b><span>New</span></div>
+      <div class="kpi"><b id="kWeek">0</b><span>Last 7 days</span></div>
+      <div class="kpi"><b id="kQuotes">0</b><span>Quote requests</span></div>
+      <div class="kpi"><b id="kNews">0</b><span>Newsletter</span></div>
+    </div>
+    <div class="tools">
+      <div class="tabs" id="tabs">
+        <button data-f="all" class="on">All</button><button data-f="new">New</button><button data-f="contacted">Contacted</button><button data-f="won">Won</button><button data-f="closed">Closed</button><button data-f="newsletter">Newsletter</button>
+      </div>
+      <input type="search" id="q" placeholder="Search name, phone, service, message…">
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const store = { get(){ try { return sessionStorage.getItem('rassAdmin') || ''; } catch { return ''; } },
+                  set(v){ try { v ? sessionStorage.setItem('rassAdmin', v) : sessionStorage.removeItem('rassAdmin'); } catch {} } };
+  let pw = store.get(), items = [], filter = 'all';
+
+  async function api(method, body, query){
+    const r = await fetch('/api/admin/enquiries' + (query || ''), {
+      method, headers: { 'Authorization': 'Bearer ' + pw, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
+    });
+    let data = {}; try { data = await r.json(); } catch {}
+    if (!r.ok) throw Object.assign(new Error(data.error || ('Error ' + r.status)), { status: r.status });
+    return data;
+  }
+
+  function showLogin(msg){
+    $('dash').classList.add('hidden'); $('logout').classList.add('hidden');
+    $('loginView').classList.remove('hidden'); $('loginErr').textContent = msg || '';
+    $('pw').focus();
+  }
+  function showSetupProblem(msg){
+    $('loginView').classList.add('hidden'); $('dash').classList.remove('hidden');
+    $('list').innerHTML = '<div class="notice"><h3>Setup not finished</h3><p>' + esc(msg) + '</p></div>';
+  }
+
+  async function load(){
+    $('updated').textContent = 'Loading…';
+    try {
+      const data = await api('GET');
+      items = data.items || [];
+      $('loginView').classList.add('hidden'); $('dash').classList.remove('hidden'); $('logout').classList.remove('hidden');
+      $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString() + ' · ' + items.length + ' total';
+      render();
+    } catch (e) {
+      if (e.status === 401) { store.set(''); pw = ''; showLogin('Wrong password. Please try again.'); }
+      else if (e.status === 429) showLogin(e.message);
+      else if (e.status === 503) showSetupProblem(e.message);
+      else { $('updated').textContent = 'Could not load: ' + e.message; if (!items.length) showLogin('Could not reach the server: ' + e.message); }
+    }
+  }
+
+  const waNum = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('254') ? d : d.startsWith('0') ? '254' + d.slice(1) : d; };
+  const fmt = iso => { const d = new Date(iso); return d.toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' }) + ', ' + d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); };
+
+  function visible(){
+    const q = $('q').value.trim().toLowerCase();
+    return items.filter(x => {
+      if (filter === 'newsletter' && x.type !== 'newsletter') return false;
+      if (!['all','newsletter'].includes(filter) && (x.type === 'newsletter' || x.status !== filter)) return false;
+      if (!q) return true;
+      return [x.name, x.phone, x.email, x.service, x.message, x.note].some(v => String(v || '').toLowerCase().includes(q));
+    });
+  }
+
+  function render(){
+    const weekAgo = Date.now() - 7 * 864e5;
+    $('kNew').textContent = items.filter(x => x.type !== 'newsletter' && x.status === 'new').length;
+    $('kWeek').textContent = items.filter(x => x.ts >= weekAgo).length;
+    $('kQuotes').textContent = items.filter(x => x.type !== 'newsletter').length;
+    $('kNews').textContent = items.filter(x => x.type === 'newsletter').length;
+
+    const rows = visible();
+    if (!rows.length) { $('list').innerHTML = '<div class="empty">' + (items.length ? 'No enquiries match this filter.' : 'No enquiries yet. They will appear here as soon as a client submits the form on the website.') + '</div>'; return; }
+
+    $('list').innerHTML = rows.map(x => {
+      const news = x.type === 'newsletter';
+      const waText = 'Hello ' + (x.name || '') + ', this is RASS (Riseup Antenna Security Services) following up on your request' + (x.service ? ' for ' + x.service : '') + '.';
+      return '<article class="card' + (!news && x.status === 'new' ? ' is-new' : '') + '" data-id="' + esc(x.id) + '">' +
+        '<div><h3>' + (news ? esc(x.email) : esc(x.name)) + ' <span class="pill ' + (news ? 'newsletter' : esc(x.status)) + '">' + (news ? 'Newsletter' : esc(x.status)) + '</span></h3>' +
+        '<div class="meta"><span>' + fmt(x.created_at) + '</span>' +
+          (x.service ? '<span><b>' + esc(x.service) + '</b></span>' : '') +
+          (x.phone ? '<span>📞 ' + esc(x.phone) + '</span>' : '') +
+          (x.email && !news ? '<span>✉ ' + esc(x.email) + '</span>' : '') + '</div></div>' +
+        '<div class="actions">' +
+          (x.phone ? '<a class="call" href="tel:+' + waNum(x.phone) + '">Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + waNum(x.phone) + '?text=' + encodeURIComponent(waText) + '">WhatsApp</a>' : '') +
+          (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Your enquiry with RASS') + '">Email</a>' : '') +
+          '<button class="del" data-act="del">Delete</button></div>' +
+        (x.message ? '<div class="msg">' + esc(x.message) + '</div>' : '') +
+        (news ? '' : '<div class="row2"><select aria-label="Status" data-act="status">' +
+          ['new','contacted','won','closed'].map(s => '<option value="' + s + '"' + (x.status === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>').join('') +
+          '</select><textarea aria-label="Private note" data-act="note" placeholder="Private note (e.g. site visit booked for Monday)">' + esc(x.note || '') + '</textarea><span class="saved"></span></div>') +
+      '</article>';
+    }).join('');
+  }
+
+  // Status / note / delete
+  $('list').addEventListener('change', async e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    const id = card.dataset.id, act = e.target.dataset.act;
+    if (act !== 'status' && act !== 'note') return;
+    const body = { id }; body[act] = e.target.value;
+    const saved = card.querySelector('.saved');
+    try {
+      const { item } = await api('PATCH', body);
+      const i = items.findIndex(x => x.id === id); if (i > -1) items[i] = item;
+      if (saved) { saved.textContent = 'Saved ✓'; setTimeout(() => saved.textContent = '', 2000); }
+      if (act === 'status') render();
+    } catch (err) { alert('Could not save: ' + err.message); }
+  });
+  $('list').addEventListener('click', async e => {
+    if (e.target.dataset.act !== 'del') return;
+    const card = e.target.closest('.card'); const id = card.dataset.id;
+    const x = items.find(i => i.id === id);
+    if (!confirm('Delete the enquiry from ' + (x?.name || x?.email || 'this client') + '? This cannot be undone.')) return;
+    try { await api('DELETE', null, '?id=' + encodeURIComponent(id)); items = items.filter(i => i.id !== id); render(); }
+    catch (err) { alert('Could not delete: ' + err.message); }
+  });
+
+  $('tabs').addEventListener('click', e => {
+    if (!e.target.dataset.f) return;
+    filter = e.target.dataset.f;
+    [...$('tabs').children].forEach(b => b.classList.toggle('on', b === e.target));
+    render();
+  });
+  $('q').addEventListener('input', render);
+  $('refresh').addEventListener('click', load);
+
+  $('csv').addEventListener('click', () => {
+    const cols = ['created_at','type','status','name','phone','email','service','message','note'];
+    const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = [cols.join(',')].concat(visible().map(x => cols.map(c => cell(x[c])).join(','))).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = 'rass-enquiries-' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  $('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    pw = $('pw').value; store.set(pw); $('loginErr').textContent = ''; load();
+  });
+  $('logout').addEventListener('click', () => { store.set(''); pw = ''; items = []; $('pw').value = ''; showLogin(); });
+
+  if (pw) load(); else showLogin();
+  // Auto-refresh every minute, but never while the admin is typing a note or choosing a status
+  setInterval(() => {
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#list');
+    if (pw && !typing && !document.hidden && !$('dash').classList.contains('hidden')) load();
+  }, 60000);
+})();
+</script>
+</body>
+</html>

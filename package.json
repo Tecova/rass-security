@@ -1,0 +1,11 @@
+{
+  "name": "rass-security",
+  "private": true,
+  "description": "Website for Riseup Antenna Security Services (RASS)",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node dev-server.mjs"
+  }
+}

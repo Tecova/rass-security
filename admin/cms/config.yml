@@ -1,0 +1,296 @@
+# Sveltia CMS settings for the RASS website.
+# The editor saves changes to content/site.json in the GitHub repository;
+# Vercel then rebuilds and publishes the site automatically (about 1 minute).
+backend:
+  name: github
+  repo: Tecova/rass-security
+  branch: main
+  commit_messages:
+    update: "Update website content ({{slug}}) via admin"
+    uploadMedia: "Upload {{path}} via admin"
+    deleteMedia: "Delete {{path}} via admin"
+
+site_url: https://rass-security.vercel.app
+display_url: https://rass-security.vercel.app
+logo_url: /assets/rass-logo.webp
+
+media_folder: assets/uploads
+public_folder: /assets/uploads
+
+collections:
+  - name: website
+    label: Website
+    editor:
+      preview: false
+    files:
+      - name: site
+        label: Website content
+        file: content/site.json
+        fields:
+          - label: Contact details
+            name: contact
+            widget: object
+            collapsed: false
+            fields:
+              - { label: "Call number", name: call, widget: string, hint: "e.g. 0706 673 220" }
+              - { label: "WhatsApp number", name: whatsapp, widget: string, hint: "e.g. 0759 515 182" }
+              - { label: "WhatsApp starting message", name: whatsapp_message, widget: string, hint: "Pre-typed message when a client taps a WhatsApp button" }
+              - { label: "Email", name: email, widget: string }
+              - { label: "Office address", name: address, widget: string }
+              - { label: "P.O. Box", name: po_box, widget: string, required: false }
+              - { label: "Office hours", name: office_hours, widget: string }
+              - { label: "Hours note", name: hours_note, widget: string, required: false }
+              - { label: "Map location (as you'd search on Google Maps)", name: map_search, widget: string }
+              - { label: "Quote form heading", name: form_heading, widget: string }
+              - { label: "Photo behind the quote form", name: form_background, widget: image }
+              - { label: "Photo position", name: form_background_position, widget: string, required: false, hint: "e.g. center, center 30%, left top" }
+
+          - label: Social media links
+            name: social
+            widget: object
+            hint: "Paste full links starting with https://. Leave empty to hide that button."
+            fields:
+              - { label: Facebook, name: facebook, widget: string, required: false }
+              - { label: "X (Twitter)", name: x, widget: string, required: false }
+              - { label: LinkedIn, name: linkedin, widget: string, required: false }
+              - { label: Instagram, name: instagram, widget: string, required: false }
+              - { label: TikTok, name: tiktok, widget: string, required: false }
+              - { label: YouTube, name: youtube, widget: string, required: false }
+
+          - label: Hero slider (top of page)
+            name: hero
+            widget: object
+            fields:
+              - { label: "Vertical text on the right", name: side_text, widget: string }
+              - label: Slides
+                name: slides
+                widget: list
+                summary: "{{fields.eyebrow}} – {{fields.title}}"
+                fields:
+                  - { label: "Small heading", name: eyebrow, widget: string }
+                  - { label: "Big heading (put *stars* around a word to make it yellow)", name: title, widget: string }
+                  - { label: Text, name: text, widget: text }
+                  - { label: "Button text", name: button_label, widget: string, required: false }
+                  - { label: "Button link", name: button_link, widget: select, options: ["#about", "#services", "#guards", "#why", "#careers", "#contact"] }
+                  - { label: Photo, name: image, widget: image }
+                  - { label: "Photo position", name: image_position, widget: string, required: false, hint: "e.g. center, center 20%" }
+                  - label: Layout
+                    name: layout
+                    widget: select
+                    options:
+                      - { label: "Framed photo on the right", value: framed }
+                      - { label: "Photo fills the background", value: background }
+
+          - label: Numbers strip
+            name: stats
+            widget: list
+            summary: "{{fields.value}}{{fields.suffix}} {{fields.label}}"
+            fields:
+              - { label: Number, name: value, widget: string }
+              - { label: "After the number (e.g. +)", name: suffix, widget: string, required: false }
+              - { label: Label, name: label, widget: string }
+
+          - label: About / Welcome
+            name: about
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: text }
+              - { label: Photo, name: image, widget: image }
+              - { label: "Photo description (for blind visitors and Google)", name: image_alt, widget: string }
+              - { label: "Photo position", name: image_position, widget: string, required: false }
+              - { label: "Checklist", name: checks, widget: list, field: { label: Point, name: point, widget: string } }
+              - { label: Mission, name: mission, widget: text }
+              - { label: Vision, name: vision, widget: text }
+
+          - label: Services
+            name: services
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Photo tiles
+                name: tiles
+                widget: list
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: Label, name: label, widget: string }
+                  - { label: Photo, name: image, widget: image }
+                  - { label: "Photo position", name: image_position, widget: string, required: false }
+                  - { label: Width, name: size, widget: select, options: [{ label: "Wide (60%)", value: wide }, { label: "Narrow (40%)", value: narrow }] }
+              - label: Services list
+                name: items
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Service name, name: title, widget: string }
+                  - label: Icon
+                    name: icon
+                    widget: select
+                    options:
+                      - { label: "Guard", value: guard }
+                      - { label: "Dog", value: dog }
+                      - { label: "Camera", value: cam }
+                      - { label: "Alarm bell", value: bell }
+                      - { label: "VIP", value: vip }
+                      - { label: "Magnifying glass", value: search }
+                      - { label: "Fingerprint", value: finger }
+                      - { label: "Lightning (electric)", value: bolt }
+                      - { label: "GPS target", value: gps }
+                      - { label: "Clipboard", value: clip }
+                      - { label: "Calendar (events)", value: event }
+                      - { label: "Shield", value: shield }
+                  - { label: "Points", name: points, widget: list, field: { label: Point, name: point, widget: string } }
+              - { label: "Box heading after the list", name: cta_title, widget: string }
+              - { label: "Box text", name: cta_text, widget: string }
+
+          - label: Our Team carousel
+            name: team
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Cards
+                name: members
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Photo, name: image, widget: image }
+                  - { label: "Photo position", name: image_position, widget: string, required: false }
+
+          - label: Why choose us
+            name: why
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Reasons
+                name: items
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: text, widget: text }
+
+          - label: How it works (steps)
+            name: steps
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Steps
+                name: items
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: text, widget: string }
+
+          - label: Success stories (testimonials)
+            name: stories
+            widget: object
+            hint: "Remove all stories to hide this section."
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Photo, name: image, widget: image }
+              - { label: "Photo position", name: image_position, widget: string, required: false }
+              - { label: "Small note under the stories", name: note, widget: string, required: false, hint: "Clear this once the stories are real" }
+              - label: Stories
+                name: items
+                widget: list
+                summary: "{{fields.name}} – {{fields.place}}"
+                fields:
+                  - { label: "What the client said", name: quote, widget: text }
+                  - { label: "Client name or role", name: name, widget: string }
+                  - { label: "Place / organisation", name: place, widget: string, required: false }
+
+          - label: Industries we serve
+            name: industries
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Industries
+                name: items
+                widget: list
+                summary: "{{fields.emoji}} {{fields.name}}"
+                fields:
+                  - { label: "Emoji", name: emoji, widget: string }
+                  - { label: Name, name: name, widget: string }
+
+          - label: Coverage / branches
+            name: coverage
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: string }
+              - label: Towns
+                name: towns
+                widget: list
+                summary: "{{fields.name}}"
+                fields:
+                  - { label: Town, name: name, widget: string }
+                  - { label: Badge, name: badge, widget: string, required: false }
+
+          - label: Call-to-action band (yellow)
+            name: band
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: string }
+
+          - label: Careers
+            name: careers
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: text }
+              - { label: "Warning note", name: warning, widget: string, required: false }
+              - label: Jobs
+                name: jobs
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: "Job title", name: title, widget: string }
+                  - { label: "Location / type", name: details, widget: string }
+
+          - label: FAQ
+            name: faq
+            widget: object
+            fields:
+              - { label: "Small label", name: label, widget: string }
+              - { label: Heading, name: heading, widget: string }
+              - label: Questions
+                name: items
+                widget: list
+                summary: "{{fields.question}}"
+                fields:
+                  - { label: Question, name: question, widget: string }
+                  - { label: Answer, name: answer, widget: text }
+
+          - label: Footer
+            name: footer
+            widget: object
+            fields:
+              - { label: "About text", name: about_text, widget: text }
+
+          - label: Company name & logo
+            name: company
+            widget: object
+            fields:
+              - { label: "Short name", name: short_name, widget: string }
+              - { label: "Full name", name: full_name, widget: string }
+              - { label: Logo, name: logo, widget: image }
+          - label: Search engine & sharing
+            name: seo
+            widget: object
+            fields:
+              - { label: "Website address", name: site_url, widget: string }
+              - { label: "Page title (shown on Google and browser tab)", name: title, widget: string }
+              - { label: "Description (shown on Google)", name: description, widget: text }
+              - { label: "Photo shown when the link is shared on WhatsApp/Facebook", name: share_image, widget: image }

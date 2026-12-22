@@ -1,0 +1,45 @@
+// Local test server: rebuilds the site, serves ./public and runs the /api functions.
+// Enquiries are kept in memory (lost on restart). Local admin password: ADMIN_PASSWORD env or "rass-local-test".
+// Run: node dev-server.mjs   then open http://localhost:8000
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { join, extname, normalize, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+process.env.RASS_DEV_MEMORY = '1';
+process.env.ADMIN_PASSWORD ||= 'rass-local-test';
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const PUBLIC = join(ROOT, 'public');
+const PORT = Number(process.env.PORT || 8000);
+const build = () => execFileSync(process.execPath, [join(ROOT, 'src', 'build.mjs')], { stdio: 'inherit' });
+build();
+
+const routes = {
+  '/api/enquiry': () => import('./api/enquiry.js'),
+  '/api/admin/enquiries': () => import('./api/admin/enquiries.js'),
+};
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.yml': 'text/yaml',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
+
+createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  console.log(req.method, path);
+  try {
+    if (routes[path]) return (await routes[path]()).default(req, res);
+    if (path === '/' || path === '/index.html') build(); // pick up content edits on reload
+    let file = normalize(join(PUBLIC, path));
+    if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end('Forbidden'); }
+    if ((await stat(file).catch(() => null))?.isDirectory()) {
+      if (!path.endsWith('/')) { res.statusCode = 301; res.setHeader('Location', path + '/'); return res.end(); }
+      file = join(file, 'index.html');
+    }
+    const data = await readFile(file);
+    res.setHeader('Content-Type', TYPES[extname(file).toLowerCase()] || 'application/octet-stream');
+    res.end(data);
+  } catch (err) {
+    res.statusCode = err.code === 'ENOENT' ? 404 : 500;
+    res.end(err.code === 'ENOENT' ? 'Not found' : 'Server error');
+    if (err.code !== 'ENOENT') console.error(err);
+  }
+}).listen(PORT, '127.0.0.1', () => console.log(`RASS dev server: http://localhost:${PORT}  (admin password: ${process.env.ADMIN_PASSWORD})`));

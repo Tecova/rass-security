@@ -1,0 +1,225 @@
+{
+  "seo": {
+    "site_url": "https://rass-security.vercel.app",
+    "title": "RASS | Riseup Antenna Security Services, Kenya",
+    "description": "Riseup Antenna Security Services (RASS): private security, surveillance and security technology in Kenya. Security guards, dog patrols, CCTV, alarms, access control, electric fencing, GPS tracking, VIP protection, investigations and event security.",
+    "share_image": "assets/rass-team.jpg"
+  },
+  "company": {
+    "short_name": "RASS",
+    "full_name": "Riseup Antenna Security Services",
+    "logo": "assets/rass-logo.webp"
+  },
+  "contact": {
+    "call": "0706 673 220",
+    "whatsapp": "0759 515 182",
+    "whatsapp_message": "Hello RASS, I would like to enquire about your security services.",
+    "email": "riseupantennas@gmail.com",
+    "address": "[Building name], [Street], Nairobi",
+    "po_box": "P.O. Box 00000-00100",
+    "office_hours": "Mon–Fri 8am–5pm · Sat 9am–1pm",
+    "hours_note": "Control room open 24/7",
+    "map_search": "Nairobi, Kenya",
+    "form_heading": "Request a Free Quote",
+    "form_background": "assets/rass-guard-woman.jpg",
+    "form_background_position": "center 30%"
+  },
+  "social": {
+    "facebook": "",
+    "x": "",
+    "linkedin": "",
+    "instagram": "",
+    "tiktok": "",
+    "youtube": ""
+  },
+  "hero": {
+    "side_text": "Riseup Antenna Security",
+    "slides": [
+      {
+        "eyebrow": "We Are",
+        "title": "Riseup Antenna *Security* Services",
+        "text": "RASS provides trained, vetted and disciplined security guards to protect homes, estates, businesses and institutions across Kenya, day and night.",
+        "button_label": "Read More",
+        "button_link": "#about",
+        "image": "assets/rass-guard.jpg",
+        "image_position": "center 15%",
+        "layout": "framed"
+      },
+      {
+        "eyebrow": "We Provide",
+        "title": "CCTV, Alarms & *Smart* Security",
+        "text": "From CCTV surveillance and alarm response to biometric access control and GPS tracking, we install, monitor and maintain the technology that keeps you safe.",
+        "button_label": "Our Services",
+        "button_link": "#services",
+        "image": "assets/rass-guard-venue.jpg",
+        "image_position": "center 32%",
+        "layout": "background"
+      },
+      {
+        "eyebrow": "We Protect",
+        "title": "People, Property & *Events*",
+        "text": "Executive protection, dog patrols, event security and private investigations, backed by a free security consultation and risk assessment.",
+        "button_label": "Get a Free Quote",
+        "button_link": "#contact",
+        "image": "assets/rass-guard.jpg",
+        "image_position": "center 15%",
+        "layout": "framed"
+      }
+    ]
+  },
+  "stats": [
+    { "value": "5", "suffix": "+", "label": "Years of Operation" },
+    { "value": "100", "suffix": "+", "label": "Trained Guards" },
+    { "value": "50", "suffix": "+", "label": "Clients" },
+    { "value": "24", "suffix": "/7", "label": "Control Room" }
+  ],
+  "about": {
+    "label": "Welcome",
+    "heading": "Welcome to Riseup Antenna Security Services",
+    "text": "Riseup Antenna Security Services (RASS) offers a broad range of private security, surveillance and security technology solutions. From trained guards and dog patrols to CCTV, alarms, access control, GPS tracking and private investigations, we protect homes, estates, businesses, schools, NGOs and institutions around the clock.",
+    "image": "assets/rass-team.jpg",
+    "image_alt": "The RASS security team in uniform",
+    "image_position": "center 20%",
+    "checks": [
+      "Registered & licensed by PSRA",
+      "Background-checked personnel",
+      "Compliant with labour laws",
+      "Data protection (ODPC) compliant",
+      "GPS-tracked response vehicles",
+      "Comprehensive insurance cover"
+    ],
+    "mission": "To deliver reliable, professional and affordable security that lets Kenyans live and work without fear.",
+    "vision": "To be East Africa's most trusted name in integrated security solutions."
+  },
+  "services": {
+    "label": "We",
+    "heading": "Provide These Services",
+    "tiles": [
+      { "label": "Residential Security", "image": "assets/svc-residential.jpg", "image_position": "center", "size": "wide" },
+      { "label": "Corporate Security", "image": "assets/svc-corporate.jpg", "image_position": "center", "size": "narrow" },
+      { "label": "Security Guards", "image": "assets/rass-guard-pair.jpg", "image_position": "center 12%", "size": "narrow" },
+      { "label": "Home & Hotel Security", "image": "assets/svc-hotel.jpg", "image_position": "center", "size": "wide" }
+    ],
+    "items": [
+      { "title": "Security Guard Services", "icon": "guard", "points": ["Manned guarding", "Residential security", "Corporate & commercial security", "Premises protection", "Access & visitor management"] },
+      { "title": "Dog Patrol & Canine Security", "icon": "dog", "points": ["Trained security dog patrols", "Perimeter surveillance", "Property protection", "Canine-assisted security operations"] },
+      { "title": "CCTV Installation & Surveillance", "icon": "cam", "points": ["CCTV installation & configuration", "IP camera systems", "Remote monitoring", "CCTV maintenance & upgrades", "Surveillance consultation"] },
+      { "title": "Alarm Systems & Emergency Response", "icon": "bell", "points": ["Intruder alarm installation", "Panic alarm systems", "Alarm maintenance", "Alarm monitoring", "Alarm response services"] },
+      { "title": "Executive Protection & Bodyguards", "icon": "vip", "points": ["Personal protection", "Executive bodyguards", "VIP protection", "Close protection services"] },
+      { "title": "Private Investigation Services", "icon": "search", "points": ["Background investigations", "Corporate investigations", "Fraud investigations", "Asset investigations", "Due diligence services"] },
+      { "title": "Access Control & Biometric Systems", "icon": "finger", "points": ["Fingerprint access systems", "Biometric security", "Electronic door access", "Intercom systems", "Visitor access management"] },
+      { "title": "Electric Fencing & Perimeter Protection", "icon": "bolt", "points": ["Electric fence installation", "Perimeter security solutions", "Security lighting", "Property protection systems"] },
+      { "title": "Smart Security & GPS Tracking", "icon": "gps", "points": ["GPS tracking solutions", "Smart security systems", "Integrated surveillance technology", "Security technology upgrades"] },
+      { "title": "Security Consultancy & Risk Assessment", "icon": "clip", "points": ["Security assessments", "Risk analysis", "Security planning", "Security systems consultation", "Business & residential solutions"] },
+      { "title": "Event Security", "icon": "event", "points": ["Event access management", "Crowd safety & security", "Private event security", "VIP event protection"] }
+    ],
+    "cta_title": "Need a custom security plan?",
+    "cta_text": "Book a free site visit and risk assessment from our consultants."
+  },
+  "team": {
+    "label": "Security",
+    "heading": "Our Team",
+    "members": [
+      { "title": "Security Guards", "image": "assets/rass-guard-pair.jpg", "image_position": "center" },
+      { "title": "Response Officers", "image": "assets/rass-guard-woman.jpg", "image_position": "40% center" },
+      { "title": "Patrol Supervisors", "image": "assets/rass-team.jpg", "image_position": "33% center" },
+      { "title": "Event & VIP Teams", "image": "assets/rass-guard-venue.jpg", "image_position": "50% center" },
+      { "title": "Technicians", "image": "assets/rass-team.jpg", "image_position": "92% center" }
+    ]
+  },
+  "why": {
+    "label": "Why Choose Us",
+    "heading": "Security You Can Count On",
+    "items": [
+      { "title": "Rigorous Vetting", "text": "Every guard passes police clearance, reference checks and PSRA-certified training before deployment." },
+      { "title": "24/7 Control Room", "text": "Our command centre monitors alarms, guard check-ins and patrol vehicles every minute of the day." },
+      { "title": "Fast Response", "text": "Strategically placed response units across major towns mean help arrives in minutes, not hours." },
+      { "title": "Technology-Driven", "text": "Electronic guard tour systems, GPS tracking and digital reports keep you informed." },
+      { "title": "Fair & Compliant", "text": "We pay guards fairly and follow labour and PSRA rules, so you get motivated, reliable staff." },
+      { "title": "Tailored Plans", "text": "A free site risk assessment gives you a security plan built around your property and budget." }
+    ]
+  },
+  "steps": {
+    "label": "How It Works",
+    "heading": "Get Protected in 4 Simple Steps",
+    "items": [
+      { "title": "Contact Us", "text": "Call, WhatsApp or fill in the quote form." },
+      { "title": "Free Site Assessment", "text": "Our consultants visit and assess your risks." },
+      { "title": "Custom Proposal", "text": "Receive a clear plan and transparent pricing." },
+      { "title": "Deployment", "text": "Guards and systems are in place, often within 48 hours." }
+    ]
+  },
+  "stories": {
+    "label": "Our",
+    "heading": "Success Stories",
+    "image": "assets/rass-guard-venue.jpg",
+    "image_position": "center 42%",
+    "note": "Sample stories. Replace with real, verified client feedback before going live.",
+    "items": [
+      { "quote": "Since switching to RASS, our estate has had zero break-ins. The guards are disciplined and the response team is very fast.", "name": "Residents' Association", "place": "Estate, Nairobi" },
+      { "quote": "Their CCTV team installed cameras in all our branches and we can view everything from our phones. Excellent after-sales support.", "name": "Operations Manager", "place": "Retail chain, Mombasa" },
+      { "quote": "Professional event security for our annual conference. Smooth access control and great crowd management.", "name": "Events Coordinator", "place": "NGO, Kisumu" }
+    ]
+  },
+  "industries": {
+    "label": "Who We Protect",
+    "heading": "Industries We Serve",
+    "items": [
+      { "emoji": "🏠", "name": "Residential & Estates" },
+      { "emoji": "🏢", "name": "Corporate Offices" },
+      { "emoji": "🏦", "name": "Banks & SACCOs" },
+      { "emoji": "🏫", "name": "Schools" },
+      { "emoji": "🏥", "name": "Hospitals" },
+      { "emoji": "🏭", "name": "Industrial & Warehouses" },
+      { "emoji": "🛍️", "name": "Retail & Malls" },
+      { "emoji": "🏗️", "name": "Construction Sites" },
+      { "emoji": "🏨", "name": "Hotels" },
+      { "emoji": "🌐", "name": "NGOs & Embassies" },
+      { "emoji": "🌾", "name": "Farms & Flower Farms" },
+      { "emoji": "⛪", "name": "Places of Worship" }
+    ]
+  },
+  "coverage": {
+    "label": "Where We Operate",
+    "heading": "Branches & Coverage",
+    "text": "Headquartered in Nairobi with response teams in Kenya's major towns.",
+    "towns": [
+      { "name": "Nairobi (HQ)", "badge": "24/7" },
+      { "name": "Mombasa", "badge": "24/7" },
+      { "name": "Kisumu", "badge": "24/7" },
+      { "name": "Nakuru", "badge": "24/7" },
+      { "name": "Eldoret", "badge": "24/7" },
+      { "name": "Thika & Kiambu", "badge": "24/7" }
+    ]
+  },
+  "band": {
+    "heading": "Need security today? We deploy within 24–48 hours.",
+    "text": "Call our 24/7 line or book a free site assessment."
+  },
+  "careers": {
+    "label": "Careers",
+    "heading": "Join Our Team of Protectors",
+    "text": "We are always looking for disciplined, honest and motivated people. We offer training, fair pay, NSSF/SHA benefits and room to grow.",
+    "warning": "We never ask for money during recruitment. Report anyone who asks for payment in our name.",
+    "jobs": [
+      { "title": "Security Guard", "details": "Nairobi, Mombasa, Kisumu · Full-time" },
+      { "title": "Dog Handler", "details": "Nairobi · Full-time" },
+      { "title": "CCTV / Electric Fence Technician", "details": "Nairobi · Full-time" },
+      { "title": "Control Room Operator", "details": "Nairobi HQ · Shift-based" }
+    ]
+  },
+  "faq": {
+    "label": "FAQ",
+    "heading": "Frequently Asked Questions",
+    "items": [
+      { "question": "Are you licensed by the Private Security Regulatory Authority (PSRA)?", "answer": "Yes. We are registered and licensed under the Private Security Regulation Act, 2016, and all our guards hold valid PSRA licences. You can ask us for copies of our certificates." },
+      { "question": "How much does a security guard cost per month?", "answer": "It depends on the number of guards, day or night shifts, location and any extra equipment. Book a free assessment and we will send a clear quote." },
+      { "question": "How fast is your alarm response?", "answer": "Response times depend on your location. We will tell you the expected time for your area during the free assessment." },
+      { "question": "Can I pay by M-Pesa?", "answer": "Yes. We accept M-Pesa Paybill, bank transfer and cheque. Monthly invoices are sent by email." },
+      { "question": "Do you offer short-term or one-off security?", "answer": "Yes. We provide guards for events, funerals, weddings, construction phases and short-term contracts." }
+    ]
+  },
+  "footer": {
+    "about_text": "Riseup Antenna Security Services offers a broad range of private security, surveillance and security technology solutions across Kenya. Licensed by PSRA."
+  }
+}
