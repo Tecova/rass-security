@@ -117,6 +117,7 @@ function render(c) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(c.seo?.title)}</title>
 <meta name="description" content="${esc(c.seo?.description)}">
+${googleTag(c)}
 <link rel="icon" href="${img(c.company?.logo)}">
 ${siteUrl ? `<link rel="canonical" href="${esc(siteUrl)}/">` : ''}
 <meta property="og:type" content="website">
@@ -347,6 +348,7 @@ ${faqs}
           <textarea name="message" placeholder="Message" maxlength="2000"></textarea>
           <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <button class="btn" type="submit">Submit</button>
+          <small class="consent">By submitting, you agree to our <a href="/privacy/">Privacy Policy</a>.</small>
           <div class="form-msg" role="status" aria-live="polite"></div>
           <div class="emergency"><span>24/7 Call Line</span><a href="${telHref(ct.call)}">${esc(ct.call)}</a></div>
           <a class="emergency" style="background:#25d366;margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener"><span>Chat on WhatsApp</span><span>${esc(ct.whatsapp)}</span></a>
@@ -387,7 +389,7 @@ ${faqs}
     </div>
   </div>
 </section>
-<div class="footer">© <span id="yr"></span> ${esc(c.company?.full_name)} (${esc(c.company?.short_name)}). All Rights Reserved.<a class="staff" href="/admin/" rel="nofollow">Staff login</a></div>
+<div class="footer">© <span id="yr"></span> ${esc(c.company?.full_name)} (${esc(c.company?.short_name)}). All Rights Reserved. · <a href="/privacy/">Privacy Policy</a><a class="staff" href="/admin/" rel="nofollow">Staff login</a></div>
 
 <!-- Floating WhatsApp -->
 <a class="wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat with ${esc(c.company?.short_name)} on WhatsApp" title="Chat with us on WhatsApp">
@@ -403,17 +405,137 @@ ${read('src/site.js')}
 `;
 }
 
+// Google Search Console verification: accepts the bare code or the whole <meta ...> tag pasted from Google
+function googleTag(c) {
+  const raw = String(c.seo?.google_verification || '').trim();
+  const code = (raw.match(/content=["']([^"']+)["']/) || [, raw])[1].trim();
+  return /^[A-Za-z0-9_-]{10,100}$/.test(code) ? `<meta name="google-site-verification" content="${code}">` : '';
+}
+
+// ---------- Privacy Policy page ----------
+function renderPrivacy(c) {
+  const ct = c.contact || {};
+  const name = esc(c.company?.full_name), short = esc(c.company?.short_name);
+  const p = c.privacy || {};
+  const months = esc(p.retention_months || '24');
+  const siteUrl = String(c.seo?.site_url || '').replace(/\/+$/, '');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy | ${short}</title>
+<meta name="description" content="How ${name} collects, uses and protects personal data under Kenya's Data Protection Act, 2019.">
+${siteUrl ? `<link rel="canonical" href="${esc(siteUrl)}/privacy/">` : ''}
+<link rel="icon" href="/${img(c.company?.logo)}">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--header:#0d1b3e;--navy:#0a1f5c;--blue:#254a93;--gold:#ffd100;--ink:#0c0b09;--text:#3d4250;--cream:#fffcf4;--line:#e7e2d4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Open Sans',system-ui,sans-serif;color:var(--text);background:var(--cream);line-height:1.75}
+  a{color:var(--blue)}
+  header{background:var(--header)}
+  .bar{max-width:900px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:'Roboto';font-weight:700;letter-spacing:.05em}
+  .brand img{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px}
+  .bar .back{color:#fff;text-decoration:none;font-size:.9rem;border:1px solid rgba(255,255,255,.3);padding:8px 12px}
+  main{max-width:900px;margin:0 auto;padding:40px 16px 70px}
+  h1{font-family:'Roboto';color:var(--ink);text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.2}
+  .updated{color:#6b7280;font-size:.9rem;margin:6px 0 26px;padding-bottom:16px;border-bottom:2px solid var(--gold);display:inline-block}
+  h2{font-family:'Roboto';color:var(--ink);font-size:1.15rem;margin:30px 0 8px;text-transform:uppercase;letter-spacing:.03em}
+  p,li{margin-bottom:10px}
+  ul{padding-left:22px}
+  .box{background:#fff;border-left:4px solid var(--blue);padding:16px 20px;margin:16px 0}
+  footer{background:#000202;color:#b9bec8;text-align:center;padding:18px 16px;font-size:.88rem}
+  footer a{color:#fff}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/"><img src="/${img(c.company?.logo)}" alt="${short} logo">${short}</a><a class="back" href="/">← Back to website</a></div></header>
+<main>
+  <h1>Privacy Policy</h1>
+  <div class="updated">Last updated: ${esc(p.last_updated)}</div>
+
+  <p>${name} ("${short}", "we", "us") respects your privacy. This policy explains what personal data we collect through this website, why we collect it, and your rights under Kenya's <strong>Data Protection Act, 2019</strong>.</p>
+
+  <h2>1. Who we are</h2>
+  <p>${name} is a private security, surveillance and security technology company in Kenya. We are the data controller for personal data collected through this website.</p>
+  <div class="box">
+    <strong>Contact for privacy questions</strong><br>
+    Email: <a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a><br>
+    Phone: <a href="${telHref(ct.call)}">${esc(ct.call)}</a><br>
+    Address: ${esc(ct.address)}${ct.po_box ? ', ' + esc(ct.po_box) : ''}
+  </div>
+
+  <h2>2. What we collect</h2>
+  <ul>
+    <li><strong>Quote and contact requests:</strong> your name, phone number, email address (optional), the service you need and your message.</li>
+    <li><strong>Job applications</strong> sent through the form: the same details, plus anything you choose to include in your message.</li>
+    <li><strong>Newsletter sign-ups:</strong> your email address.</li>
+    <li><strong>WhatsApp, phone and email:</strong> if you contact us this way, we receive your number or address and what you send us.</li>
+  </ul>
+  <p>We do not use advertising or tracking cookies, and we do not ask for ID numbers, payment details or other sensitive data on this website.</p>
+
+  <h2>3. Why we use it</h2>
+  <ul>
+    <li>To reply to your enquiry, visit your site, and prepare and send you a quote (steps you ask us to take before a contract).</li>
+    <li>To consider your job application.</li>
+    <li>To send our newsletter, only if you subscribed (your consent, which you can withdraw at any time).</li>
+    <li>To keep the website secure and prevent spam and abuse (our legitimate interests).</li>
+  </ul>
+  <p>We do <strong>not</strong> sell your personal data or share it with others for their marketing.</p>
+
+  <h2>4. Who can see it and where it is stored</h2>
+  <p>Only authorised ${short} staff can see enquiries, through a password-protected admin page. Our website and its database are run by trusted service providers (Vercel and Redis) that may store data on servers outside Kenya. Where this happens we rely on their security safeguards and contractual protections, as the Data Protection Act requires.</p>
+  <p>When you tap a WhatsApp, phone or email button, that conversation is handled by WhatsApp (Meta), your phone network or your email provider under their own privacy policies.</p>
+
+  <h2>5. How long we keep it</h2>
+  <p>We keep enquiries and job applications for up to <strong>${months} months</strong>, unless you become a client, in which case we keep records as long as needed for our contract and legal obligations. Newsletter emails are kept until you unsubscribe. After that, we delete the data.</p>
+
+  <h2>6. Your rights</h2>
+  <p>Under the Data Protection Act, 2019 you have the right to:</p>
+  <ul>
+    <li>be told how your personal data is used;</li>
+    <li>access the personal data we hold about you;</li>
+    <li>have wrong or misleading data corrected;</li>
+    <li>have your data deleted;</li>
+    <li>object to us processing your data, and withdraw your consent at any time;</li>
+    <li>complain to the <strong>Office of the Data Protection Commissioner (ODPC)</strong> at <a href="https://www.odpc.go.ke" target="_blank" rel="noopener">www.odpc.go.ke</a>.</li>
+  </ul>
+  <p>To use any of these rights, contact us using the details above. We will respond within the time required by law.</p>
+
+  <h2>7. Security</h2>
+  <p>We protect your data with encrypted connections (HTTPS), password-protected staff access, limits on repeated sign-in attempts, and by collecting only what we need.</p>
+
+  <h2>8. Third-party content on this website</h2>
+  <p>This website shows a map from Google Maps and uses Google Fonts. When your browser loads them, Google may receive technical information such as your IP address, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
+${p.extra_note ? `
+  <h2>9. Additional information</h2>
+  <p>${esc(p.extra_note)}</p>` : ''}
+
+  <h2>${p.extra_note ? '10' : '9'}. Changes to this policy</h2>
+  <p>We may update this policy from time to time. The latest version is always on this page, with the date it was last updated.</p>
+</main>
+<footer>© ${new Date().getFullYear()} ${name} (${short}). · <a href="/">Home</a> · <a href="/#contact">Contact us</a></footer>
+</body>
+</html>
+`;
+}
+
 // ---------- build ----------
 const content = JSON.parse(read('content/site.json'));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'index.html'), render(content));
+mkdirSync(join(OUT, 'privacy'), { recursive: true });
+writeFileSync(join(OUT, 'privacy', 'index.html'), renderPrivacy(content));
 cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true });
 if (existsSync(join(ROOT, 'admin'))) cpSync(join(ROOT, 'admin'), join(OUT, 'admin'), { recursive: true });
 
 const siteUrl = String(content.seo?.site_url || '').replace(/\/+$/, '');
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n${siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : ''}`);
 if (siteUrl) {
-  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`);
+  const day = new Date().toISOString().slice(0, 10);
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${day}</lastmod><priority>1.0</priority></url>\n  <url><loc>${siteUrl}/privacy/</loc><lastmod>${day}</lastmod><priority>0.3</priority></url>\n</urlset>\n`);
 }
 console.log('Built public/ from content/site.json');

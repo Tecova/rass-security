@@ -355,4 +355,6 @@
   .form-msg a{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 14px;background:#25d366;color:#fff;font-weight:600}
   .btn[disabled]{opacity:.6;cursor:wait}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .footer .staff{color:#8b93a3;margin-left:6px}
+  .footer .staff{color:#8b93a3;margin-left:10px}
+  .contact-box .consent{display:block;margin-top:8px;font-size:.78rem;color:var(--muted)}
+  .contact-box .consent a{color:var(--blue-2);text-decoration:underline}

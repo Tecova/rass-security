@@ -504,6 +504,12 @@
     "site_url": "https://rass-security.vercel.app",
     "title": "RASS | Riseup Antenna Security Services, Kenya",
     "description": "Riseup Antenna Security Services (RASS): private security, surveillance and security technology in Kenya. Security guards, dog patrols, CCTV, alarms, access control, electric fencing, GPS tracking, VIP protection, investigations and event security.",
-    "share_image": "assets/rass-team.jpg"
+    "share_image": "assets/rass-team.jpg",
+    "google_verification": ""
+  },
+  "privacy": {
+    "last_updated": "22 December 2026",
+    "retention_months": "24",
+    "extra_note": ""
   }
 }

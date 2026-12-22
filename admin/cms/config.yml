@@ -294,3 +294,12 @@ collections:
               - { label: "Page title (shown on Google and browser tab)", name: title, widget: string }
               - { label: "Description (shown on Google)", name: description, widget: text }
               - { label: "Photo shown when the link is shared on WhatsApp/Facebook", name: share_image, widget: image }
+              - { label: "Google Search Console verification code", name: google_verification, widget: string, required: false, hint: "Paste the code (or the whole <meta ...> tag) from Google Search Console's 'HTML tag' option" }
+
+          - label: Privacy Policy page
+            name: privacy
+            widget: object
+            fields:
+              - { label: "Last updated (date shown on the page)", name: last_updated, widget: string }
+              - { label: "Months to keep enquiries before deleting", name: retention_months, widget: string }
+              - { label: "Extra information (optional)", name: extra_note, widget: text, required: false }
