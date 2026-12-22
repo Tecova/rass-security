@@ -31,10 +31,8 @@ createServer(async (req, res) => {
     if (path === '/' || path === '/index.html') build(); // pick up content edits on reload
     let file = normalize(join(PUBLIC, path));
     if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end('Forbidden'); }
-    if ((await stat(file).catch(() => null))?.isDirectory()) {
-      if (!path.endsWith('/')) { res.statusCode = 301; res.setHeader('Location', path + '/'); return res.end(); }
-      file = join(file, 'index.html');
-    }
+    // Like Vercel: a folder address is served with or without the trailing slash, no redirect
+    if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
     const data = await readFile(file);
     res.setHeader('Content-Type', TYPES[extname(file).toLowerCase()] || 'application/octet-stream');
     res.end(data);
