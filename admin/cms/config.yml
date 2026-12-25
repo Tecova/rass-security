@@ -305,3 +305,33 @@ collections:
               - { label: "Last updated (date shown on the page)", name: last_updated, widget: string }
               - { label: "Months to keep enquiries before deleting", name: retention_months, widget: string }
               - { label: "Extra information (optional)", name: extra_note, widget: text, required: false }
+
+  # Blog: each post is one file in content/blog/. The file name becomes the web address,
+  # e.g. "How to choose a guard" -> /blog/how-to-choose-a-guard/
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: content/blog
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: title
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    editor:
+      preview: false
+    commit_messages:
+      create: "New blog post: {{slug}} via admin"
+      update: "Update blog post: {{slug}} via admin"
+      delete: "Delete blog post: {{slug}} via admin"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: "Publish date", name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD MMM YYYY" }
+      - { label: "Author", name: author, widget: string, required: false, default: "RASS Team" }
+      - { label: "Short summary (shown on the blog list and in Google)", name: summary, widget: text, required: false }
+      - { label: "Cover photo (optional)", name: cover, widget: image, required: false }
+      - { label: "Cover photo description (for blind visitors and Google)", name: cover_alt, widget: string, required: false }
+      - { label: "Published (switch off to hide the post)", name: published, widget: boolean, default: true }
+      - { label: "Post text", name: body, widget: markdown }

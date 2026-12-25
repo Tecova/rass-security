@@ -49,3 +49,16 @@ export interface SiteContent {
   footer?: { about_text?: string };
   privacy?: { last_updated?: string; retention_months?: string; extra_note?: string };
 }
+
+// One blog post: a JSON file in content/blog/ (the file name is the web address, e.g. /blog/my-post/)
+export interface Post {
+  slug: string;
+  title?: string;
+  date?: string;          // YYYY-MM-DD
+  author?: string;
+  summary?: string;
+  cover?: string;
+  cover_alt?: string;
+  published?: boolean;
+  body?: string;          // Markdown
+}

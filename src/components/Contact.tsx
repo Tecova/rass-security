@@ -150,8 +150,9 @@ const SOCIAL: Record<string, [string, string]> = {
   facebook: ['Facebook', 'f'], x: ['X', 'X'], linkedin: ['LinkedIn', 'in'], instagram: ['Instagram', 'ig'], tiktok: ['TikTok', 'tk'], youtube: ['YouTube', 'yt'],
 };
 
-export function Info() {
+export function Info({ page = 'home' }: { page?: 'home' | 'blog' }) {
   const c = site.company || {};
+  const h = (x: string) => (page === 'home' ? x : `/${x}`);
   const maps = extUrl(ct.google_maps_url);
   const review = extUrl(ct.google_review_url);
   const socials = Object.entries(site.social || {}).filter(([, url]) => /^https?:\/\//.test(String(url || '').trim()));
@@ -166,8 +167,9 @@ export function Info() {
         <div>
           <h3>Quick Links</h3>
           <ul>
-            <li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#services">Services</a></li>
-            <li><a href="#guards">Our Team</a></li><li><a href="#careers">Careers</a></li><li><a href="#contact">Contact Us</a></li>
+            <li><a href={h('#home')}>Home</a></li><li><a href={h('#about')}>About Us</a></li><li><a href={h('#services')}>Services</a></li>
+            <li><a href={h('#guards')}>Our Team</a></li><li><a href="/blog/">Blog</a></li><li><a href={h('#careers')}>Careers</a></li>
+            <li><a href={h('#contact')}>Contact Us</a></li>
           </ul>
         </div>
         <div className="addr">
