@@ -33,7 +33,7 @@ collections:
             collapsed: false
             fields:
               - { label: "Call number", name: call, widget: string, hint: "e.g. 0706 673 220" }
-              - { label: "WhatsApp number", name: whatsapp, widget: string, hint: "e.g. 0759 515 182" }
+              - { label: "WhatsApp number", name: whatsapp, widget: string, hint: "e.g. 0706 673 220" }
               - { label: "WhatsApp starting message", name: whatsapp_message, widget: string, hint: "Pre-typed message when a client taps a WhatsApp button" }
               - { label: "Email", name: email, widget: string }
               - { label: "Office address", name: address, widget: string }
