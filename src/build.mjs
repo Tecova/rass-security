@@ -23,6 +23,8 @@ const digits = v => String(v || '').replace(/\D/g, '');
 const intl = v => { const d = digits(v); return d.startsWith('254') ? d : d.startsWith('0') ? '254' + d.slice(1) : d; };
 const telHref = v => 'tel:+' + intl(v);
 const waHref = (num, msg) => `https://wa.me/${intl(num)}` + (msg ? `?text=${encodeURIComponent(msg)}` : '');
+const extUrl = v => (/^https:\/\/[^\s"'<>]+$/.test(String(v || '').trim()) ? esc(String(v).trim()) : '');
+const starIcon = '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z"/></svg>';
 const arrow = '<svg width="22" height="14"><use href="#i-arrow"/></svg>';
 const moreArrow = '<svg height="14"><use href="#i-arrow"/></svg>';
 const waIcon = (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3 0 .1 0 .7-.4 1.3Z"/></svg>`;
@@ -108,7 +110,7 @@ function render(c) {
     .map(([k, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(socialNames[k]?.[0] || k)}">${esc(socialNames[k]?.[1] || k)}</a>`).join('');
 
   const options = [...svcTitles, 'Job Application', 'Other'].map(t => `<option>${esc(t)}</option>`).join('');
-  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(ct.map_search || 'Nairobi, Kenya')}&z=13&output=embed`;
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(ct.map_search || 'Nairobi, Kenya')}&z=17&output=embed`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -257,6 +259,7 @@ ${quotes}
       </div>
       <div class="q-dots">${qdots}</div>
       ${st.note ? `<small class="note">${esc(st.note)}</small>` : ''}
+      ${extUrl(ct.google_review_url) ? `<a class="review-btn" href="${extUrl(ct.google_review_url)}" target="_blank" rel="noopener">${starIcon} Review us on Google</a>` : ''}
       <a href="#contact" class="more">Read More ${moreArrow}</a>
     </div>
   </div>
@@ -331,6 +334,7 @@ ${faqs}
 <section class="contact" id="contact">
   <div class="row">
     <div class="map">
+      ${extUrl(ct.google_maps_url) ? `<a class="map-open" href="${extUrl(ct.google_maps_url)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-pin"/></svg> Get directions on Google Maps</a>` : ''}
       <iframe title="${esc(c.company?.short_name)} office location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(mapSrc)}"></iframe>
     </div>
     <div class="form-side" style="background-image:url('${img(ct.form_background)}');background-position:${esc(ct.form_background_position || 'center')}">
@@ -371,10 +375,11 @@ ${faqs}
     </div>
     <div class="addr">
       <h3>Address</h3>
-      <div><svg width="18" height="18"><use href="#i-pin"/></svg><span>${esc(ct.address)}${ct.po_box ? '<br>' + esc(ct.po_box) : ''}</span></div>
+      ${extUrl(ct.google_maps_url) ? `<a href="${extUrl(ct.google_maps_url)}" target="_blank" rel="noopener">` : '<div>'}<svg width="18" height="18"><use href="#i-pin"/></svg><span>${esc(ct.address)}${ct.po_box ? '<br>' + esc(ct.po_box) : ''}</span>${extUrl(ct.google_maps_url) ? '</a>' : '</div>'}
       <a href="${telHref(ct.call)}"><svg width="18" height="18"><use href="#i-phone"/></svg><span>Call: ${esc(ct.call)}</span></a>
       <a href="${esc(wa)}" target="_blank" rel="noopener">${waIcon()}<span>WhatsApp: ${esc(ct.whatsapp)}</span></a>
       <a href="mailto:${esc(ct.email)}"><svg width="18" height="18"><use href="#i-mail"/></svg><span>Email: ${esc(ct.email)}</span></a>
+      ${extUrl(ct.google_review_url) ? `<a href="${extUrl(ct.google_review_url)}" target="_blank" rel="noopener">${starIcon}<span>Review us on Google</span></a>` : ''}
       <div><svg width="18" height="18"><use href="#i-clock"/></svg><span>${esc(ct.office_hours)}${ct.hours_note ? '<br>' + esc(ct.hours_note) : ''}</span></div>
     </div>
     <div class="news">

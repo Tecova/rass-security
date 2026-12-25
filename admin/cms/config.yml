@@ -41,6 +41,8 @@ collections:
               - { label: "Office hours", name: office_hours, widget: string }
               - { label: "Hours note", name: hours_note, widget: string, required: false }
               - { label: "Map location (as you'd search on Google Maps)", name: map_search, widget: string }
+              - { label: "Google Maps link (for the Directions button)", name: google_maps_url, widget: string, required: false, hint: "Open your business on Google Maps → Share → Copy link" }
+              - { label: "Google review link", name: google_review_url, widget: string, required: false, hint: "Business Profile → Ask for reviews → copy link" }
               - { label: "Quote form heading", name: form_heading, widget: string }
               - { label: "Photo behind the quote form", name: form_background, widget: image }
               - { label: "Photo position", name: form_background_position, widget: string, required: false, hint: "e.g. center, center 30%, left top" }
