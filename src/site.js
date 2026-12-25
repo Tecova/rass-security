@@ -1,3 +1,5 @@
+  // Settings written into the page by the build (WhatsApp number, company name)
+  window.RASS = JSON.parse(document.getElementById('rass-config').textContent);
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   // ---------- Forms: save the enquiry to the admin page, with WhatsApp as a backup ----------
@@ -58,6 +60,10 @@
   })();
 
   // Mobile menu
+  (function(){
+    const btn = document.querySelector('.burger'), menu = document.getElementById('menu');
+    btn.addEventListener('click', () => btn.setAttribute('aria-expanded', menu.classList.toggle('open')));
+  })();
   document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').classList.remove('open')));
 
   // Active menu link while scrolling

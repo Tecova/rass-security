@@ -31,18 +31,30 @@ function memCmd([cmd, ...a]) {
   const now = Date.now();
   for (const [k, t] of mem.exp) if (t <= now) { mem.kv.delete(k); mem.exp.delete(k); }
   switch (cmd.toUpperCase()) {
-    case 'SET': mem.kv.set(a[0], a[1]); return 'OK';
+    case 'SET': {
+      mem.kv.set(a[0], a[1]); mem.exp.delete(a[0]);
+      const ex = a.findIndex(x => String(x).toUpperCase() === 'EX');
+      if (ex > -1) mem.exp.set(a[0], now + Number(a[ex + 1]) * 1000);
+      return 'OK';
+    }
     case 'GET': return mem.kv.has(a[0]) ? mem.kv.get(a[0]) : null;
     case 'MGET': return a.map(k => (mem.kv.has(k) ? mem.kv.get(k) : null));
     case 'DEL': return a.reduce((n, k) => n + (mem.kv.delete(k) ? 1 : 0), 0);
     case 'INCR': { const v = Number(mem.kv.get(a[0]) || 0) + 1; mem.kv.set(a[0], String(v)); return v; }
     case 'EXPIRE': mem.exp.set(a[0], now + Number(a[1]) * 1000); return 1;
+    case 'TTL': return !mem.kv.has(a[0]) ? -2 : mem.exp.has(a[0]) ? Math.ceil((mem.exp.get(a[0]) - now) / 1000) : -1;
     case 'ZADD': mem.z.set(a[2], Number(a[1])); return 1;
-    case 'ZREM': return mem.z.delete(a[1]) ? 1 : 0;
+    case 'ZREM': return a.slice(1).reduce((n, id) => n + (mem.z.delete(id) ? 1 : 0), 0);
     case 'ZCARD': return mem.z.size;
-    case 'ZREVRANGE': {
-      const ids = [...mem.z.entries()].sort((x, y) => y[1] - x[1]).map(e => e[0]);
-      return ids.slice(Number(a[1]), Number(a[2]) + 1);
+    case 'ZRANGE': case 'ZREVRANGE': {
+      const ids = [...mem.z.entries()].sort((x, y) => cmd.toUpperCase() === 'ZRANGE' ? x[1] - y[1] : y[1] - x[1]).map(e => e[0]);
+      const end = Number(a[2]) < 0 ? ids.length + Number(a[2]) : Number(a[2]);
+      return ids.slice(Number(a[1]), end + 1);
+    }
+    case 'ZREMRANGEBYSCORE': {
+      const max = Number(a[2]); let n = 0;
+      for (const [id, sc] of mem.z) if (sc <= max) { mem.z.delete(id); n++; }
+      return n;
     }
     default: throw new Error('Unsupported dev command ' + cmd);
   }
@@ -70,9 +82,28 @@ export async function redis(...commands) {
 // ---------- enquiry helpers ----------
 const KEY = id => `enq:${id}`;
 const INDEX = 'enquiries';
+// Enquiries delete themselves after this many months (matches the Privacy Policy). Override with RETENTION_MONTHS in Vercel.
+const RETENTION_MONTHS = Math.max(1, Number(process.env.RETENTION_MONTHS) || 24);
+const RETENTION_MS = RETENTION_MONTHS * 30.44 * 24 * 3600 * 1000;
+// Never keep more than this many enquiries, so a spam flood can't fill the free database
+export const MAX_ENQUIRIES = Math.max(100, Number(process.env.MAX_ENQUIRIES) || 3000);
+
+// Seconds left until a record must be deleted (at least 60 so a save never fails)
+const secondsLeft = rec => String(Math.max(60, Math.ceil((Number(rec.ts) + RETENTION_MS - Date.now()) / 1000)));
 
 export async function addEnquiry(rec) {
-  await redis(['SET', KEY(rec.id), JSON.stringify(rec)], ['ZADD', INDEX, String(rec.ts), rec.id]);
+  const cutoff = Date.now() - RETENTION_MS;
+  const [, , , count] = await redis(
+    ['SET', KEY(rec.id), JSON.stringify(rec), 'EX', secondsLeft(rec)],
+    ['ZADD', INDEX, String(rec.ts), rec.id],
+    ['ZREMRANGEBYSCORE', INDEX, '-inf', String(cutoff)],   // drop index entries older than the retention period
+    ['ZCARD', INDEX],
+  );
+  const extra = Number(count) - MAX_ENQUIRIES;
+  if (extra > 0) {                                         // over the cap: remove the oldest ones
+    const [old] = await redis(['ZRANGE', INDEX, '0', String(extra - 1)]);
+    if (old && old.length) await redis(['DEL', ...old.map(KEY)], ['ZREM', INDEX, ...old]);
+  }
 }
 
 export async function listEnquiries(limit = 500) {
@@ -87,8 +118,9 @@ export async function getEnquiry(id) {
   return v ? JSON.parse(v) : null;
 }
 
+// Saving a status change or note keeps the original deletion date
 export async function saveEnquiry(rec) {
-  await redis(['SET', KEY(rec.id), JSON.stringify(rec)]);
+  await redis(['SET', KEY(rec.id), JSON.stringify(rec), 'EX', secondsLeft(rec)]);
 }
 
 export async function deleteEnquiry(id) {
@@ -96,8 +128,9 @@ export async function deleteEnquiry(id) {
 }
 
 // Counts hits per key within a time window (used for rate limiting). Returns the new count.
+// The window always gets an expiry, even if an earlier request failed half-way.
 export async function hit(key, windowSeconds) {
-  const [n] = await redis(['INCR', key]);
-  if (Number(n) === 1) await redis(['EXPIRE', key, String(windowSeconds)]);
+  const [n, ttl] = await redis(['INCR', key], ['TTL', key]);
+  if (Number(ttl) < 0) await redis(['EXPIRE', key, String(windowSeconds)]);
   return Number(n);
 }

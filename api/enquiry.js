@@ -36,6 +36,8 @@ export default async function handler(req, res) {
   try {
     // At most 20 submissions per visitor per hour
     if (await hit(`rl:enq:${ipKey(clientIp(req))}`, 3600) > 20) return send(res, 429, { error: 'Too many requests, please try again later' });
+    // Site-wide cap: at most 300 submissions per hour from everyone together (stops floods from many addresses)
+    if (await hit('rl:enq:all', 3600) > 300) return send(res, 429, { error: 'We are receiving too many requests right now. Please call or WhatsApp us instead.' });
 
     const ts = Date.now();
     await addEnquiry({ id: ts.toString(36) + randomBytes(4).toString('hex'), ts, created_at: new Date(ts).toISOString(), status: 'new', ...rec });

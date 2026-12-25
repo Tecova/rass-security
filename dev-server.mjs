@@ -13,6 +13,11 @@ process.env.ADMIN_PASSWORD ||= 'rass-local-test';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 8000);
+// Apply the same response headers as vercel.json, so security headers are tested locally too
+const VERCEL_HEADERS = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8')).headers || [];
+const applyHeaders = (res, path) => {
+  for (const rule of VERCEL_HEADERS) if (new RegExp('^' + rule.source + '$').test(path)) for (const h of rule.headers) res.setHeader(h.key, h.value);
+};
 const build = () => execFileSync(process.execPath, [join(ROOT, 'src', 'build.mjs')], { stdio: 'inherit' });
 build();
 
@@ -27,6 +32,7 @@ createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   console.log(req.method, path);
   try {
+    applyHeaders(res, path);
     if (routes[path]) return (await routes[path]()).default(req, res);
     if (path === '/' || path === '/index.html') build(); // pick up content edits on reload
     let file = normalize(join(PUBLIC, path));

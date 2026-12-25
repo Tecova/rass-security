@@ -155,7 +155,7 @@ ${read('src/icons.html')}
     </ul>
     <div class="cta">
       <a href="#contact" class="btn gold">Free Quote</a>
-      <button class="burger" aria-label="Open menu" onclick="document.getElementById('menu').classList.toggle('open')"><span></span><span></span><span></span></button>
+      <button class="burger" type="button" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -401,10 +401,8 @@ ${faqs}
   ${waIcon(30)}
 </a>
 
-<script>
-  window.RASS = ${JSON.stringify({ whatsapp: intl(ct.whatsapp), company: c.company?.short_name || 'RASS' }).replace(/</g, '\\u003c')};
-${read('src/site.js')}
-</script>
+<script type="application/json" id="rass-config">${JSON.stringify({ whatsapp: intl(ct.whatsapp), company: c.company?.short_name || 'RASS' }).replace(/</g, '\\u003c')}</script>
+<script src="/site.js"></script>
 </body>
 </html>
 `;
@@ -532,6 +530,7 @@ const content = JSON.parse(read('content/site.json'));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'index.html'), render(content));
+writeFileSync(join(OUT, 'site.js'), read('src/site.js'));
 mkdirSync(join(OUT, 'privacy'), { recursive: true });
 writeFileSync(join(OUT, 'privacy', 'index.html'), renderPrivacy(content));
 cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true });

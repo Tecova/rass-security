@@ -10,6 +10,13 @@
 <link href="/admin/cms/config.yml" type="application/yaml" rel="cms-config-url">
 </head>
 <body>
-<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+<!--
+  Sveltia CMS, locked to one exact version. The integrity fingerprint makes the browser refuse the
+  file if it was ever altered. To upgrade: change the version, then recompute the fingerprint
+  (sha384 of the new file) and paste it into integrity.
+-->
+<script src="https://unpkg.com/@sveltia/cms@5.7.1/dist/sveltia-cms.js"
+        integrity="sha384-gG1SW+8KsW6vzmgTVERkAnM+JQAtp4d73O4BYyJMLi1N//aLLWZgypd6LacnVDsf"
+        crossorigin="anonymous"></script>
 </body>
 </html>

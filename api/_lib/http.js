@@ -16,9 +16,11 @@ export async function readJson(req) {
   try { return raw ? JSON.parse(raw) : {}; } catch { return null; }
 }
 
+// Vercel sets x-vercel-forwarded-for / x-real-ip itself (visitors can't fake them), so prefer those
 export function clientIp(req) {
-  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xf || req.socket?.remoteAddress || 'unknown';
+  const h = req.headers;
+  const ip = h['x-vercel-forwarded-for'] || h['x-real-ip'] || (process.env.VERCEL ? h['x-forwarded-for'] : '');
+  return String(ip || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
 }
 
 // Hash the IP so rate-limit keys never store a visitor's raw IP address
