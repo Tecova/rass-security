@@ -44,3 +44,10 @@ GitHub → **Settings → Developer settings → Personal access tokens → Fine
 node dev-server.mjs
 ```
 Open http://localhost:8000. Locally, enquiries are kept in memory and the admin password is `rass-local-test` (or whatever you set in `ADMIN_PASSWORD`).
+
+## Search engines (automatic)
+Every time the live site is published (including a blog post saved in the editor), the build:
+- updates `sitemap.xml` and the blog feed `blog/feed.xml`;
+- sends the changed pages to Bing and other IndexNow search engines (`scripts/notify-search.mjs`);
+- pings Google's WebSub hub with the blog feed so Google hears about new posts straight away.
+Submit both `https://www.rass.co.ke/sitemap.xml` and `https://www.rass.co.ke/blog/feed.xml` in Google Search Console once.

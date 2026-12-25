@@ -15,7 +15,25 @@ export const renderApp = () => renderToString(<App />);
 export const renderBlogIndex = () => renderToString(<BlogIndex />);
 export const renderBlogPost = (slug: string) => renderToString(<BlogPost slug={slug} />);
 // Published posts, for the build script and sitemap
-export const blogPosts = () => posts.map(p => ({ slug: p.slug, date: p.date || '' }));
+export const blogPosts = () => posts.map(p => ({ slug: p.slug, date: p.date || '', title: p.title || '', summary: p.summary || '', author: p.author || '' }));
+export const siteName = () => site.company?.full_name || '';
+
+// Lets feed readers and search engines find the blog's RSS feed
+const feedLink = () => posts.length ? `<link rel="alternate" type="application/rss+xml" title="${esc(site.company?.short_name)} Blog" href="/blog/feed.xml">` : '';
+
+// Article details Google reads for blog posts (structured data, never executed)
+function articleData(url: string, post: NonNullable<ReturnType<typeof findPost>>, image: string) {
+  const data = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting',
+    headline: post.title, description: post.summary || undefined,
+    datePublished: post.date || undefined, dateModified: post.date || undefined,
+    author: { '@type': 'Organization', name: post.author || site.company?.full_name },
+    publisher: { '@type': 'Organization', name: site.company?.full_name, logo: { '@type': 'ImageObject', url: `${url}${img(site.company?.logo)}` } },
+    mainEntityOfPage: `${url}/blog/${post.slug}/`,
+    image: image || undefined,
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
 
 // <head> tags for blog pages
 export function blogHead(slug?: string) {
@@ -35,7 +53,10 @@ export function blogHead(slug?: string) {
     `<meta property="og:description" content="${esc(desc)}">`,
     url && `<meta property="og:url" content="${esc(url + path)}">`,
     image && `<meta property="og:image" content="${esc(image)}">`,
+    post?.date && `<meta property="article:published_time" content="${esc(post.date)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
+    feedLink(),
+    post && url && articleData(url, post, image),
   ].filter(Boolean).join('\n');
 }
 
@@ -56,6 +77,7 @@ export function homeHead() {
     url && `<meta property="og:url" content="${esc(url)}/">`,
     share && `<meta property="og:image" content="${esc(share)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
+    feedLink(),
   ].filter(Boolean).join('\n');
 }
 
