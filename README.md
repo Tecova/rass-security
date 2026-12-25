@@ -2,7 +2,7 @@
 
 Website for Riseup Antenna Security Services (RASS), a private security, surveillance and security technology company in Kenya.
 
-Live site: https://rass-security.vercel.app
+Live site: https://www.rass.co.ke
 Contact: riseupantennas@gmail.com · Call 0706 673 220 · WhatsApp 0706 673 220
 
 ## Admin area
