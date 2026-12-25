@@ -9,14 +9,14 @@
     "office_hours": "Mon–Fri 8am–5pm · Sat 9am–1pm",
     "hours_note": "Control room open 24/7",
     "map_search": "Riseup Antenna Security Services, Njoki & Njoki Building, Thika",
+    "google_maps_url": "https://maps.app.goo.gl/o4gM76EyaShcVVBP8",
+    "google_review_url": "https://g.page/r/CVitU1-DveJKEBM/review",
     "form_heading": "Request a Free Quote",
     "form_background": "assets/rass-guard-woman.jpg",
-    "form_background_position": "center 30%",
-    "google_maps_url": "https://maps.app.goo.gl/o4gM76EyaShcVVBP8",
-    "google_review_url": "https://g.page/r/CVitU1-DveJKEBM/review"
+    "form_background_position": "center 30%"
   },
   "social": {
-    "facebook": "",
+    "facebook": "https://www.facebook.com/share/191WCtM2Pc/",
     "x": "",
     "linkedin": "",
     "instagram": "",
