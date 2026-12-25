@@ -5,14 +5,6 @@ import { Arrow, ArrowLeft, Heading, Icon, MoreArrow, Reveal, StarIcon } from './
 import { IndustryIcon } from './IndustryIcons';
 
 const ICONS = ['guard', 'dog', 'cam', 'bell', 'vip', 'search', 'finger', 'bolt', 'gps', 'clip', 'event', 'shield'];
-// Approximate map positions on the Kenya outline for common towns
-const TOWN_XY: Record<string, [number, number]> = {
-  nairobi: [185, 250], mombasa: [255, 360], kisumu: [85, 215], nakuru: [145, 200], eldoret: [110, 155],
-  thika: [200, 230], kiambu: [190, 238], machakos: [205, 265], nyeri: [190, 205], meru: [225, 195],
-  malindi: [285, 325], kitale: [95, 130], naivasha: [160, 228], kakamega: [80, 180], kericho: [115, 215],
-  garissa: [295, 230], embu: [212, 215], kisii: [95, 240], nanyuki: [200, 190], kilifi: [275, 340], narok: [135, 250],
-};
-const KENYA = 'M70 40 L190 30 L230 70 L300 60 L360 40 L345 150 L330 200 L340 260 L300 300 L270 340 L245 390 L210 360 L150 320 L110 290 L80 250 L60 200 L45 150 L55 90 Z';
 
 export function Stats() {
   return (
@@ -201,36 +193,20 @@ export function Industries() {
   );
 }
 
+// Branches & coverage: heading and text on the left, the town list on the right
 export function Coverage() {
   const cv = site.coverage || {};
-  const towns = list(cv.towns);
   return (
     <section className="coverage" id="coverage" style={{ paddingBottom: 80 }}>
       <div className="container row">
         <Reveal>
           <Heading label={cv.label} title={cv.heading} />
           <p style={{ marginTop: 14 }}>{cv.text}</p>
-          <div className="towns">
-            {towns.map((t, i) => <div className="town" key={i}>{t.name} {t.badge && <small>{t.badge}</small>}</div>)}
-          </div>
         </Reveal>
-        <Reveal className="map-box">
-          <svg viewBox="0 0 400 420" aria-label="Map of Kenya showing branches">
-            <path d={KENYA} fill="#0533bc" opacity=".45" />
-            <path d={KENYA} fill="none" stroke="#fbde10" strokeWidth="2" strokeDasharray="4 4" />
-            {towns.map((t, i) => {
-              const key = Object.keys(TOWN_XY).find(k => String(t.name).toLowerCase().includes(k));
-              if (!key) return null;
-              const [x, y] = TOWN_XY[key];
-              const label = String(t.name).replace(/\s*\(.*?\)\s*/g, '').split('&')[0].trim();
-              return (
-                <g key={i}>
-                  <circle className="map-dot" cx={x} cy={y} r={key === 'nairobi' ? 9 : 7} />
-                  <text className="map-label" x={x + 10} y={y - 6}>{label}</text>
-                </g>
-              );
-            })}
-          </svg>
+        <Reveal className="towns">
+          {list(cv.towns).map((t, i) => (
+            <div className="town" key={i}><span><Icon name="pin" size={16} />{t.name}</span>{t.badge && <small>{t.badge}</small>}</div>
+          ))}
         </Reveal>
       </div>
     </section>
