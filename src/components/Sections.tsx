@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { site, img, bg, list, pad2, extUrl } from '../lib/format';
 import { Arrow, ArrowLeft, Heading, Icon, MoreArrow, Reveal, StarIcon } from './ui';
+import { IndustryIcon } from './IndustryIcons';
 
 const ICONS = ['guard', 'dog', 'cam', 'bell', 'vip', 'search', 'finger', 'bolt', 'gps', 'clip', 'event', 'shield'];
 // Approximate map positions on the Kenya outline for common towns
@@ -193,7 +194,7 @@ export function Industries() {
       <div className="container">
         <Heading label={d.label} title={d.heading} variant="center" />
         <div className="ind-grid">
-          {list(d.items).map((x, i) => <div className="ind" key={i}><span className="e">{x.emoji}</span>{x.name}</div>)}
+          {list(d.items).map((x, i) => <div className="ind" key={i}><span className="e"><IndustryIcon icon={x.icon} name={x.name} /></span>{x.name}</div>)}
         </div>
       </div>
     </section>

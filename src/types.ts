@@ -41,7 +41,7 @@ export interface SiteContent {
     label?: string; heading?: string; image?: string; image_position?: string; note?: string;
     items?: { quote?: string; name?: string; place?: string }[];
   };
-  industries?: { label?: string; heading?: string; items?: { emoji?: string; name?: string }[] };
+  industries?: { label?: string; heading?: string; items?: { icon?: string; name?: string }[] };
   coverage?: { label?: string; heading?: string; text?: string; towns?: { name?: string; badge?: string }[] };
   band?: { heading?: string; text?: string };
   careers?: { label?: string; heading?: string; text?: string; warning?: string; jobs?: { title?: string; details?: string }[] };

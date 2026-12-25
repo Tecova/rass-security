@@ -360,51 +360,51 @@
     "heading": "Industries We Serve",
     "items": [
       {
-        "emoji": "🏠",
+        "icon": "home",
         "name": "Residential & Estates"
       },
       {
-        "emoji": "🏢",
+        "icon": "office",
         "name": "Corporate Offices"
       },
       {
-        "emoji": "🏦",
+        "icon": "bank",
         "name": "Banks & SACCOs"
       },
       {
-        "emoji": "🏫",
+        "icon": "school",
         "name": "Schools"
       },
       {
-        "emoji": "🏥",
+        "icon": "hospital",
         "name": "Hospitals"
       },
       {
-        "emoji": "🏭",
+        "icon": "factory",
         "name": "Industrial & Warehouses"
       },
       {
-        "emoji": "🛍️",
+        "icon": "retail",
         "name": "Retail & Malls"
       },
       {
-        "emoji": "🏗️",
+        "icon": "construction",
         "name": "Construction Sites"
       },
       {
-        "emoji": "🏨",
+        "icon": "hotel",
         "name": "Hotels"
       },
       {
-        "emoji": "🌐",
+        "icon": "globe",
         "name": "NGOs & Embassies"
       },
       {
-        "emoji": "🌾",
+        "icon": "farm",
         "name": "Farms & Flower Farms"
       },
       {
-        "emoji": "⛪",
+        "icon": "worship",
         "name": "Places of Worship"
       }
     ]

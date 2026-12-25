@@ -194,7 +194,9 @@
   .ind{padding:22px 10px;text-align:center;font-weight:600;font-size:.88rem;color:var(--ink);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
   .ind:nth-child(6n){border-right:0}
   .ind:nth-last-child(-n+6){border-bottom:0}
-  .ind .e{font-size:1.7rem;display:block;margin-bottom:6px}
+  .ind{transition:background .25s}
+  .ind .e{width:56px;height:56px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid #d6def0;background:#f1f5fd;color:var(--blue);transition:.25s}
+  .ind:hover .e{background:var(--navy);border-color:var(--navy);color:var(--gold)}
   .coverage .row{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
   .towns{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid var(--line);background:#fff}
   .town{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}

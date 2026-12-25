@@ -218,9 +218,9 @@ collections:
               - label: Industries
                 name: items
                 widget: list
-                summary: "{{fields.emoji}} {{fields.name}}"
+                summary: "{{fields.name}}"
                 fields:
-                  - { label: "Emoji", name: emoji, widget: string }
+                  - { label: "Icon", name: icon, widget: select, options: ["home", "office", "bank", "school", "hospital", "factory", "retail", "construction", "hotel", "globe", "farm", "worship", "shield"], default: "shield" }
                   - { label: Name, name: name, widget: string }
 
           - label: Coverage / branches
