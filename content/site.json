@@ -279,7 +279,7 @@
   },
   "why": {
     "label": "Why Choose Us",
-    "heading": "Security You Can Count On",
+    "heading": "Security Company You Can Count On",
     "items": [
       {
         "title": "Rigorous Vetting",
@@ -337,9 +337,9 @@
     "note": "Sample stories. Replace with real, verified client feedback before going live.",
     "items": [
       {
-        "quote": "Since switching to RASS, our estate has had zero break-ins. The guards are disciplined and the response team is very fast.",
-        "name": "Residents' Association",
-        "place": "Estate, Nairobi"
+        "quote": "Since switching to RASS, our Supermakets has had zero break-ins. The guards are disciplined and the response team is very fast.",
+        "name": "Homeway Supermarkets",
+        "place": "Thika, Kiambu County"
       },
       {
         "quote": "Their CCTV team installed cameras in all our branches and we can view everything from our phones. Excellent after-sales support.",
@@ -410,10 +410,10 @@
   "coverage": {
     "label": "Where We Operate",
     "heading": "Branches & Coverage",
-    "text": "Headquartered in Nairobi with response teams in Kenya's major towns.",
+    "text": "Headquartered in Thika with response teams in Kenya's major towns.",
     "towns": [
       {
-        "name": "Nairobi (HQ)",
+        "name": "Thika (HQ)",
         "badge": "24/7"
       },
       {
