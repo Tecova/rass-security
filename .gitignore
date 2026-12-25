@@ -1,4 +1,6 @@
 # Build output (Vercel rebuilds it from content/site.json)
+dist/
+dist-ssr/
 public/
 node_modules/
 .vercel/

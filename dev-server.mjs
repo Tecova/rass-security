@@ -1,4 +1,4 @@
-// Local test server: rebuilds the site, serves ./public and runs the /api functions.
+// Local test server: builds the React site, serves ./dist and runs the /api functions.
 // Enquiries are kept in memory (lost on restart). Local admin password: ADMIN_PASSWORD env or "rass-local-test".
 // Run: node dev-server.mjs   then open http://localhost:8000
 import { createServer } from 'node:http';
@@ -11,14 +11,14 @@ import { fileURLToPath } from 'node:url';
 if (!process.env.REDIS_URL) process.env.RASS_DEV_MEMORY = '1';
 process.env.ADMIN_PASSWORD ||= 'rass-local-test';
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const PUBLIC = join(ROOT, 'public');
+const PUBLIC = join(ROOT, 'dist');
 const PORT = Number(process.env.PORT || 8000);
 // Apply the same response headers as vercel.json, so security headers are tested locally too
 const VERCEL_HEADERS = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8')).headers || [];
 const applyHeaders = (res, path) => {
   for (const rule of VERCEL_HEADERS) if (new RegExp('^' + rule.source + '$').test(path)) for (const h of rule.headers) res.setHeader(h.key, h.value);
 };
-const build = () => execFileSync(process.execPath, [join(ROOT, 'src', 'build.mjs')], { stdio: 'inherit' });
+const build = () => execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit', shell: true });
 build();
 
 const routes = {
@@ -34,7 +34,6 @@ createServer(async (req, res) => {
   try {
     applyHeaders(res, path);
     if (routes[path]) return (await routes[path]()).default(req, res);
-    if (path === '/' || path === '/index.html') build(); // pick up content edits on reload
     let file = normalize(join(PUBLIC, path));
     if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end('Forbidden'); }
     // Like Vercel: a folder address is served with or without the trailing slash, no redirect

@@ -3,12 +3,25 @@
   "private": true,
   "description": "Website for Riseup Antenna Security Services (RASS)",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "redis": "4.7.1"
   },
   "scripts": {
-    "build": "node src/build.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir && node scripts/prerender.mjs",
+    "check": "tsc -p tsconfig.json",
     "dev": "node dev-server.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
   }
 }

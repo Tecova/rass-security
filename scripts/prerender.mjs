@@ -1,0 +1,27 @@
+// Step 3 of the build: fills dist/index.html with the rendered page, writes the privacy page,
+// robots.txt and sitemap.xml, and copies the photos and the admin area into dist/.
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'dist');
+const SSR = join(ROOT, 'dist-ssr');
+const { renderApp, homeHead, renderPrivacyPage, sitemapUrl } = await import(pathToFileURL(join(SSR, 'entry-server.js')).href);
+
+const template = readFileSync(join(OUT, 'index.html'), 'utf8');
+writeFileSync(join(OUT, 'index.html'), template.replace('<!--app-head-->', homeHead()).replace('<!--app-html-->', renderApp()));
+mkdirSync(join(OUT, 'privacy'), { recursive: true });
+writeFileSync(join(OUT, 'privacy', 'index.html'), renderPrivacyPage());
+
+cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true });
+if (existsSync(join(ROOT, 'admin'))) cpSync(join(ROOT, 'admin'), join(OUT, 'admin'), { recursive: true });
+
+const url = sitemapUrl();
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
+if (url) {
+  const day = new Date().toISOString().slice(0, 10);
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url}/</loc><lastmod>${day}</lastmod><priority>1.0</priority></url>\n  <url><loc>${url}/privacy/</loc><lastmod>${day}</lastmod><priority>0.3</priority></url>\n</urlset>\n`);
+}
+rmSync(SSR, { recursive: true, force: true });
+console.log('Built dist/ from content/site.json');

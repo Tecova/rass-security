@@ -29,8 +29,12 @@ GitHub → **Settings → Developer settings → Personal access tokens → Fine
 
 ## How the project works
 - `content/site.json`: all website text, contacts and image paths (what the editor changes)
-- `src/build.mjs`: turns the content into the finished page in `public/` (Vercel runs it on every push)
-- `src/page.css`, `src/site.js`, `src/icons.html`: page design, behaviour and icons
+- `src/`: the website, built with **React + TypeScript** (Vite)
+  - `App.tsx` and `components/`: the page sections (header, hero slider, services, team, contact form…)
+  - `lib/format.ts`, `lib/enquiry.ts`: helpers and the enquiry form logic; `types.ts`: the shape of `site.json`
+  - `Privacy.tsx`: the Privacy Policy page; `page.css`, `privacy.css`, `icons.html`: design and icons
+  - `entry-server.tsx` + `scripts/prerender.mjs`: pre-render every page to full HTML at build time (good for Google)
+- `npm run build` creates `dist/` (Vercel runs it on every push); `npm run check` type-checks the code; `npm run dev` runs a local copy at http://localhost:8000
 - `api/enquiry.js`: saves form submissions; `api/admin/enquiries.js`: the admin page's password-protected data
 - `admin/`: the enquiries page and the content editor (Sveltia CMS)
 - `assets/`: photos and logo; editor uploads go to `assets/uploads/`
