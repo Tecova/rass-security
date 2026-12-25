@@ -216,8 +216,8 @@ export function Coverage() {
         </Reveal>
         <Reveal className="map-box">
           <svg viewBox="0 0 400 420" aria-label="Map of Kenya showing branches">
-            <path d={KENYA} fill="#1d4ed8" opacity=".45" />
-            <path d={KENYA} fill="none" stroke="#ffd100" strokeWidth="2" strokeDasharray="4 4" />
+            <path d={KENYA} fill="#0533bc" opacity=".45" />
+            <path d={KENYA} fill="none" stroke="#fbde10" strokeWidth="2" strokeDasharray="4 4" />
             {towns.map((t, i) => {
               const key = Object.keys(TOWN_XY).find(k => String(t.name).toLowerCase().includes(k));
               if (!key) return null;

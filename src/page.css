@@ -1,15 +1,17 @@
   :root{
-    --header:#0d1b3e;          /* dark navy header, like the template */
-    --navy:#0a1f5c;            /* RASS deep blue */
-    --blue:#254a93;            /* template label blue */
-    --blue-2:#1d4ed8;          /* RASS royal blue (buttons, active) */
-    --gold:#ffd100;            /* RASS yellow */
-    --ink:#0c0b09;             /* template heading black */
+    /* RASS brand colours, taken from the logo: royal blue #0533BC and yellow #FBDE10.
+       The darker blues are deeper shades of the same logo blue. */
+    --header:#061647;          /* deepest logo blue: header */
+    --navy:#051f6a;            /* deep logo blue: dark panels */
+    --blue:#0533bc;            /* logo royal blue: labels, links */
+    --blue-2:#0533bc;          /* logo royal blue: buttons, active */
+    --gold:#fbde10;            /* logo yellow */
+    --ink:#08154a;             /* headings: near-black logo blue */
     --text:#3d4250;
     --muted:#6b7280;
-    --cream:#fffcf4;           /* template page background */
-    --line:#e7e2d4;
-    --black:#000202;           /* template info section */
+    --cream:#f7f9ff;           /* page background: white with a hint of logo blue */
+    --line:#dfe5f5;
+    --black:#041030;           /* footer info section: darkest logo blue */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -47,7 +49,8 @@
   header{position:sticky;top:0;z-index:50;background:var(--header);color:#fff;font-family:'Roboto',sans-serif}
   .nav{display:flex;align-items:center;justify-content:space-between;min-height:90px;gap:20px}
   .logo{display:flex;align-items:center;gap:12px}
-  .logo img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+  /* Logo badge sits straight on the dark blue, lifted by a soft shadow and a faint blue glow */
+  .logo img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(5,51,188,.55))}
   .logo b{display:block;font-size:1.35rem;letter-spacing:.06em;line-height:1.1}
   .logo small{display:block;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#aab6d3}
   .nav ul{display:flex;list-style:none;gap:4px}
@@ -63,12 +66,12 @@
   .slide{position:absolute;inset:0;display:flex;align-items:center;background-size:cover;background-position:center right;transform:translateY(100%);transition:transform .9s cubic-bezier(.7,0,.3,1);z-index:1}
   .slide.active{transform:translateY(0);z-index:2}
   .slide.prev{transform:translateY(-100%);z-index:1}
-  .slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,61,.88) 0%,rgba(6,20,61,.6) 45%,rgba(6,20,61,.12) 100%)}
+  .slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,22,71,.88) 0%,rgba(6,22,71,.6) 45%,rgba(6,22,71,.12) 100%)}
   .slide-detail{position:relative;width:60%;margin-left:14%;z-index:1}
   /* Slide with the cut-out RASS guard photo */
   .slide.cutout{background:
-      radial-gradient(circle at 74% 58%,rgba(255,209,0,.22) 0,rgba(255,209,0,0) 32%),
-      radial-gradient(circle at 75% 40%,#1d4ed8 0%,#0a1f5c 55%,#06143d 100%)}
+      radial-gradient(circle at 74% 58%,rgba(251,222,16,.22) 0,rgba(251,222,16,0) 32%),
+      radial-gradient(circle at 75% 40%,#0533bc 0%,#051f6a 55%,#041030 100%)}
   .slide.cutout::before{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 22px)}
   .slide.cutout .slide-detail{width:40%}
   .slide.cutout .slide-detail p{width:90%}
@@ -122,8 +125,8 @@
   .services .container{padding:0 10px}
   .mosaic{display:flex;flex-wrap:wrap;padding-top:40px}
   .tile{position:relative;display:flex;justify-content:center;align-items:center;min-width:280px;height:325px;background-size:cover;background-position:center;cursor:pointer;overflow:hidden}
-  .tile::before{content:"";position:absolute;inset:0;background:rgba(6,20,61,.35);transition:.3s}
-  .tile:hover::before{background:rgba(6,20,61,.15)}
+  .tile::before{content:"";position:absolute;inset:0;background:rgba(6,22,71,.35);transition:.3s}
+  .tile:hover::before{background:rgba(6,22,71,.15)}
   .tile.w60{width:60%}.tile.w40{width:40%}
   .tile span{position:relative;color:#fff;text-transform:uppercase;font-family:'Roboto',sans-serif;font-weight:500;letter-spacing:.06em;padding:15px 40px;transition:.25s;text-align:center}
   .tile:hover span{background:var(--blue-2)}
@@ -145,8 +148,8 @@
   .track::-webkit-scrollbar{display:none}
   .g-item{flex:0 0 calc((100% - 40px)/3);scroll-snap-align:start}
   .g-box{position:relative;height:490px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center}
-  .g-box::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,20,61,.85));transition:.3s}
-  .g-box:hover::after{background:rgba(6,20,61,.55)}
+  .g-box::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,22,71,.85));transition:.3s}
+  .g-box:hover::after{background:rgba(6,22,71,.55)}
   .g-box .cap{position:relative;z-index:1;text-align:center;color:#fff;padding:26px}
   .g-box .cap h4{color:#fff;text-transform:uppercase;letter-spacing:.06em}
   .g-box .cap a{display:inline-block;margin-top:12px;padding:8px 14px;border:1.5px solid #f0f0f0;color:#fff;text-transform:uppercase;font-size:.85rem;opacity:0;transform:translateY(10px);transition:.3s}
@@ -169,7 +172,7 @@
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:46px;counter-reset:s}
   .step{text-align:center;padding:0 10px;position:relative}
   .step::before{counter-increment:s;content:"0" counter(s);display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;background:var(--navy);color:var(--gold);font-family:'Roboto',sans-serif;font-weight:700;font-size:1.3rem}
-  .step:not(:last-child)::after{content:"";position:absolute;top:32px;left:calc(50% + 44px);right:calc(-50% + 44px);border-top:2px dashed #cfc8b4}
+  .step:not(:last-child)::after{content:"";position:absolute;top:32px;left:calc(50% + 44px);right:calc(-50% + 44px);border-top:2px dashed #c9d3ec}
   .step h4{text-transform:uppercase;font-size:.98rem;margin-bottom:6px}
   .step p{font-size:.92rem}
 
@@ -241,7 +244,7 @@
   .contact .map{min-height:560px;background:#dfe4ee}
   .contact .map iframe{width:100%;height:100%;border:0;display:block;filter:grayscale(.2)}
   .contact .form-side{background-size:cover;background-repeat:no-repeat;position:relative;display:flex;align-items:center}
-  .contact .form-side::before{content:"";position:absolute;inset:0;background:rgba(6,20,61,.45)}
+  .contact .form-side::before{content:"";position:absolute;inset:0;background:rgba(6,22,71,.45)}
   .contact-box{position:relative;background:#fff;padding:36px 40px;width:72%;margin:70px 50px}
   .contact-box h3{text-transform:uppercase;font-size:1.3rem}
   .contact-box form{display:flex;flex-direction:column;align-items:flex-start}
@@ -250,7 +253,7 @@
   .contact-box input:focus,.contact-box select:focus,.contact-box textarea:focus{border-bottom:2px solid var(--gold)}
   .contact-box .btn{margin-top:20px;padding:10px 22px}
   .form-note{display:none;margin-top:10px;font-size:.88rem;color:#1f8a4c;font-weight:600}
-  .emergency{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;width:100%;background:#c8102e;color:#fff;padding:10px 14px;font-weight:700;font-size:.9rem}
+  .emergency{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;width:100%;background:var(--gold);color:var(--ink);padding:10px 14px;font-weight:700;font-size:.9rem}
 
   /* ---------- Info section (black) ---------- */
   .info{background:var(--black);color:#fff;font-family:'Roboto',sans-serif}
@@ -303,7 +306,7 @@
     .hero-vtext{display:none}
     .slide{background-position:65% center}
     .slide.cutout{background:var(--slide-img) var(--slide-pos,center)/cover no-repeat}
-    .slide.cutout::before{background:linear-gradient(180deg,rgba(6,20,61,.35) 0%,rgba(6,20,61,.7) 45%,rgba(6,20,61,.92) 100%)}
+    .slide.cutout::before{background:linear-gradient(180deg,rgba(6,22,71,.35) 0%,rgba(6,22,71,.7) 45%,rgba(6,22,71,.92) 100%)}
     .slide.cutout{align-items:flex-end}
     .slide.cutout .slide-detail{width:calc(100% - 16% - 30px);margin-bottom:50px}
     .slide.cutout .slide-detail p{width:100%}
