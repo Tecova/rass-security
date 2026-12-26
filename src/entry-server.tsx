@@ -3,7 +3,6 @@
 import { renderToString, renderToStaticMarkup } from 'react-dom/server';
 import App from './App';
 import { BlogIndex, BlogPost } from './Blog';
-import CareersPage from './CareersPage';
 import { posts, findPost } from './lib/blog';
 import Privacy from './Privacy';
 import privacyCss from './privacy.css?raw';
@@ -15,7 +14,6 @@ const esc = (v?: string) => String(v ?? '')
 export const renderApp = () => renderToString(<App />);
 export const renderBlogIndex = () => renderToString(<BlogIndex />);
 export const renderBlogPost = (slug: string) => renderToString(<BlogPost slug={slug} />);
-export const renderCareers = () => renderToString(<CareersPage />);
 // Published posts, for the build script and sitemap
 export const blogPosts = () => posts.map(p => ({ slug: p.slug, date: p.date || '', title: p.title || '', summary: p.summary || '', author: p.author || '' }));
 export const siteName = () => site.company?.full_name || '';
@@ -80,23 +78,6 @@ export function homeHead() {
     share && `<meta property="og:image" content="${esc(share)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     feedLink(),
-  ].filter(Boolean).join('\n');
-}
-
-// <head> tags for the careers page
-export function careersHead() {
-  const url = siteUrl(site);
-  const title = `Careers | ${site.company?.full_name ?? ''}`;
-  const desc = `Security jobs at ${site.company?.full_name ?? ''}. See open positions and apply online.`;
-  return [
-    `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(desc)}">`,
-    `<link rel="icon" href="${esc(img(site.company?.logo))}">`,
-    url && `<link rel="canonical" href="${esc(url)}/careers/">`,
-    `<meta property="og:type" content="website">`,
-    `<meta property="og:title" content="${esc(title)}">`,
-    `<meta property="og:description" content="${esc(desc)}">`,
-    url && `<meta property="og:url" content="${esc(url)}/careers/">`,
   ].filter(Boolean).join('\n');
 }
 

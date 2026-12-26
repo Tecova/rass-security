@@ -24,8 +24,6 @@ build();
 const routes = {
   '/api/enquiry': () => import('./api/enquiry.js'),
   '/api/admin/enquiries': () => import('./api/admin/enquiries.js'),
-  '/api/apply': () => import('./api/apply.js'),
-  '/api/admin/applications': () => import('./api/admin/applications.js'),
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.yml': 'text/yaml',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };

@@ -4,7 +4,7 @@
     "whatsapp": "0706 673 220",
     "whatsapp_message": "Hello RASS, I would like to enquire about your security services.",
     "email": "riseupantennas@gmail.com",
-    "address": "Njoki & Njoki Building, opposite Family Bank, Thika",
+    "address": "\"Njoki & Njoki Building, opposite Family Bank, Thika\"",
     "po_box": "P.O. Box 146-00100",
     "office_hours": "Mon–Fri 8am–5pm · Sat 9am–1pm",
     "hours_note": "Control room open 24/7",
@@ -13,8 +13,7 @@
     "google_review_url": "https://g.page/r/CVitU1-DveJKEBM/review",
     "form_heading": "Request a Free Quote",
     "form_background": "assets/rass-guard-woman.jpg",
-    "form_background_position": "center 30%",
-    "directions": "Our head office is in Thika Town, at Njoki & Njoki Building, directly opposite Family Bank. Call 0706 673 220 when you arrive and we will guide you to the office."
+    "form_background_position": "center 30%"
   },
   "social": {
     "facebook": "https://www.facebook.com/share/191WCtM2Pc/",
@@ -31,7 +30,7 @@
         "eyebrow": "We Are",
         "title": "Riseup Antenna *Security* Services",
         "text": "RASS provides trained, vetted and disciplined security guards to protect homes, estates, businesses and institutions across Kenya, day and night.",
-        "button_label": "About RASS",
+        "button_label": "Read More",
         "button_link": "#about",
         "image": "assets/rass-guard.jpg",
         "image_position": "center 15%",
@@ -100,8 +99,8 @@
     "vision": "To be East Africa's most trusted name in integrated security solutions."
   },
   "services": {
-    "label": "What We Do",
-    "heading": "Our *Services*",
+    "label": "We",
+    "heading": "Provide These Services",
     "tiles": [
       {
         "label": "Residential Security",
@@ -356,12 +355,6 @@
       }
     ]
   },
-  "clients": {
-    "label": "Trusted By",
-    "heading": "Our *Clients*",
-    "text": "Organisations that trust RASS to protect their people and property.",
-    "items": []
-  },
   "industries": {
     "label": "Who We Protect",
     "heading": "Industries We Serve",
@@ -465,33 +458,31 @@
         "title": "Control Room Operator",
         "details": "Thika HQ · Shift-based"
       }
-    ],
-    "apply_heading": "Apply for a Job at RASS",
-    "apply_text": "Fill in the form below and attach your CV or certificates. Our team reviews every application and calls shortlisted candidates for an interview. Please do not call or WhatsApp our business line about job applications."
+    ]
   },
   "faq": {
     "label": "FAQ",
     "heading": "Frequently Asked Questions",
     "items": [
       {
-        "question": "Are you registered with the Private Security Regulatory Authority (PSRA)?",
-        "answer": "Yes. Every private security company and guard in Kenya must be registered with the PSRA under the Private Security Regulation Act, 2016. Our guards wear a name plate with their name and registration number on duty, and we will show you our registration documents before you sign a contract."
+        "question": "Are you licensed by the Private Security Regulatory Authority (PSRA)?",
+        "answer": "Yes. We are registered and licensed under the Private Security Regulation Act, 2016, and all our guards hold valid PSRA licences. You can ask us for copies of our certificates."
       },
       {
-        "question": "Which areas do you cover?",
-        "answer": "Our head office is in Thika Town, at Njoki & Njoki Building, opposite Family Bank. We serve Thika, Kiambu and the surrounding areas, and we deploy teams to other towns by arrangement. Call 0706 673 220 to confirm coverage for your location."
+        "question": "How much does a security guard cost per month?",
+        "answer": "It depends on the number of guards, day or night shifts, location and any extra equipment. Book a free assessment and we will send a clear quote."
       },
       {
-        "question": "What services do you offer?",
-        "answer": "We provide security guards, dog patrols, CCTV installation and monitoring, alarm systems and response, executive protection, private investigations, access control and biometric systems, electric fencing, GPS tracking, security consultancy and event security, for homes, businesses and institutions."
+        "question": "How fast is your alarm response?",
+        "answer": "Response times depend on your location. We will tell you the expected time for your area during the free assessment."
       },
       {
-        "question": "How much does security cost?",
-        "answer": "The price depends on the number of guards, day or night shifts, your location and any equipment you need. We start with a free site visit and risk assessment, then send you a clear written quote with no hidden charges."
+        "question": "Can I pay by M-Pesa?",
+        "answer": "Yes. We accept M-Pesa Paybill, bank transfer and cheque. Monthly invoices are sent by email."
       },
       {
-        "question": "How quickly can you start, and do you offer short-term security?",
-        "answer": "Once you approve the quote, we can usually deploy guards within 24 to 48 hours. We also provide short-term security for events, weddings, funerals, construction phases and one-off assignments."
+        "question": "Do you offer short-term or one-off security?",
+        "answer": "Yes. We provide guards for events, funerals, weddings, construction phases and short-term contracts."
       }
     ]
   },
@@ -511,7 +502,7 @@
     "google_verification": "<meta name=\"google-site-verification\" content=\"RRAlNjnWmYw9S3_Wk7l36gRV9Mv7_lglgjBIYMWWqDk\" />"
   },
   "privacy": {
-    "last_updated": "26 December 2026",
+    "last_updated": "22 December 2026",
     "retention_months": "24",
     "extra_note": ""
   }

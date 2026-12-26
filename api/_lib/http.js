@@ -8,11 +8,11 @@ export function send(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-export async function readJson(req, maxChars = 20000) {
+export async function readJson(req) {
   if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') { try { return req.body.length > maxChars ? null : JSON.parse(req.body); } catch { return null; } }
+  if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return null; } }
   let raw = '';
-  for await (const chunk of req) { raw += chunk; if (raw.length > maxChars) return null; }
+  for await (const chunk of req) { raw += chunk; if (raw.length > 20000) return null; }
   try { return raw ? JSON.parse(raw) : {}; } catch { return null; }
 }
 
@@ -33,18 +33,3 @@ export function safeEqual(a, b) {
 }
 
 export const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
-
-// Checks the admin password (Authorization: Bearer ...). Sends the error itself and returns false when not allowed.
-// Locks a visitor out for 15 minutes after 10 wrong passwords.
-export async function requireAdmin(req, res, { storeReady, redis, hit }) {
-  const password = process.env.ADMIN_PASSWORD || '';
-  if (password.length < 8) { send(res, 503, { error: 'Admin password is not set up yet (ADMIN_PASSWORD in Vercel, at least 8 characters)' }); return false; }
-  if (!storeReady()) { send(res, 503, { error: 'Database is not connected yet (connect the Redis database in Vercel)' }); return false; }
-  const failKey = `rl:fail:${ipKey(clientIp(req))}`;
-  const auth = String(req.headers.authorization || '');
-  const given = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const [fails] = await redis(['GET', failKey]);
-  if (Number(fails || 0) >= 10) { send(res, 429, { error: 'Too many wrong passwords. Try again in 15 minutes.' }); return false; }
-  if (!given || !safeEqual(given, password)) { await hit(failKey, 900); send(res, 401, { error: 'Wrong password' }); return false; }
-  return true;
-}

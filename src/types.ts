@@ -20,7 +20,6 @@ export interface SiteContent {
     address?: string; po_box?: string; office_hours?: string; hours_note?: string;
     map_search?: string; google_maps_url?: string; google_review_url?: string;
     form_heading?: string; form_background?: string; form_background_position?: string;
-    directions?: string;
   };
   social?: Record<string, string | undefined>;
   hero?: { side_text?: string; slides?: Slide[] };
@@ -45,11 +44,7 @@ export interface SiteContent {
   industries?: { label?: string; heading?: string; items?: { icon?: string; name?: string }[] };
   coverage?: { label?: string; heading?: string; text?: string; towns?: { name?: string; badge?: string }[] };
   band?: { heading?: string; text?: string };
-  careers?: {
-    label?: string; heading?: string; text?: string; warning?: string; jobs?: { title?: string; details?: string }[];
-    apply_heading?: string; apply_text?: string;
-  };
-  clients?: { label?: string; heading?: string; text?: string; items?: { name?: string; logo?: string; url?: string }[] };
+  careers?: { label?: string; heading?: string; text?: string; warning?: string; jobs?: { title?: string; details?: string }[] };
   faq?: { label?: string; heading?: string; items?: { question?: string; answer?: string }[] };
   footer?: { about_text?: string };
   privacy?: { last_updated?: string; retention_months?: string; extra_note?: string };

@@ -8,7 +8,7 @@ import { INDEXNOW_KEY } from './notify-search.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
 const SSR = join(ROOT, 'dist-ssr');
-const { renderApp, homeHead, renderPrivacyPage, sitemapUrl, renderBlogIndex, renderBlogPost, blogPosts, blogHead, siteName, renderCareers, careersHead } = await import(pathToFileURL(join(SSR, 'entry-server.js')).href);
+const { renderApp, homeHead, renderPrivacyPage, sitemapUrl, renderBlogIndex, renderBlogPost, blogPosts, blogHead, siteName } = await import(pathToFileURL(join(SSR, 'entry-server.js')).href);
 
 const template = readFileSync(join(OUT, 'index.html'), 'utf8');
 const page = (head, html, data = '') =>
@@ -23,8 +23,6 @@ for (const p of posts) {
   mkdirSync(join(OUT, 'blog', p.slug), { recursive: true });
   writeFileSync(join(OUT, 'blog', p.slug, 'index.html'), page(blogHead(p.slug), renderBlogPost(p.slug), ` data-page="post" data-slug="${p.slug}"`));
 }
-mkdirSync(join(OUT, 'careers'), { recursive: true });
-writeFileSync(join(OUT, 'careers', 'index.html'), page(careersHead(), renderCareers(), ' data-page="careers"'));
 mkdirSync(join(OUT, 'privacy'), { recursive: true });
 writeFileSync(join(OUT, 'privacy', 'index.html'), renderPrivacyPage());
 
@@ -39,7 +37,6 @@ if (url) {
     `<url><loc>${url}/</loc><lastmod>${day}</lastmod><priority>1.0</priority></url>`,
     `<url><loc>${url}/blog/</loc><lastmod>${posts[0]?.date || day}</lastmod><priority>0.7</priority></url>`,
     ...posts.map(p => `<url><loc>${url}/blog/${p.slug}/</loc>${/^\d{4}-\d{2}-\d{2}$/.test(p.date) ? `<lastmod>${p.date}</lastmod>` : ''}<priority>0.6</priority></url>`),
-    `<url><loc>${url}/careers/</loc><lastmod>${day}</lastmod><priority>0.6</priority></url>`,
     `<url><loc>${url}/privacy/</loc><lastmod>${day}</lastmod><priority>0.3</priority></url>`,
   ];
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ${urls.join('\n  ')}\n</urlset>\n`);

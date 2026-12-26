@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { site, img, bg, list, telHref, waHref, extUrl } from '../lib/format';
 import { sendEnquiry, type Enquiry, type FormStatus } from '../lib/enquiry';
-import { Arrow, Heading, Icon, MoreArrow, Reveal, StarIcon, WhatsAppIcon } from './ui';
+import { Arrow, Heading, Icon, Reveal, StarIcon, WhatsAppIcon } from './ui';
 
 const ct = site.contact || {};
 const wa = waHref(ct.whatsapp, ct.whatsapp_message);
@@ -39,9 +39,7 @@ export function Band() {
   );
 }
 
-export const applyHref = (role?: string) => `/careers/${role ? `?role=${encodeURIComponent(role)}` : ''}#apply`;
-
-export function Careers() {
+export function Careers({ onApply }: { onApply: (job: string) => void }) {
   const cr = site.careers || {};
   return (
     <section className="careers layout_padding" id="careers">
@@ -50,13 +48,12 @@ export function Careers() {
           <Heading label={cr.label} title={cr.heading} />
           <p style={{ marginTop: 16 }}>{cr.text}</p>
           {cr.warning && <p style={{ marginTop: 12, fontSize: '.92rem' }}><b style={{ color: '#c8102e' }}>Note:</b> {cr.warning}</p>}
-          <a href={applyHref()} className="more">Apply Online <MoreArrow /></a>
         </Reveal>
         <Reveal className="jobs">
           {list(cr.jobs).map((j, i) => (
             <div className="job" key={i}>
               <div><b>{j.title}</b><span>{j.details}</span></div>
-              <a href={applyHref(j.title)} aria-label={`Apply for ${j.title ?? 'this job'}`}>Apply →</a>
+              <a href="#contact" onClick={() => onApply(j.title || '')}>Apply →</a>
             </div>
           ))}
         </Reveal>
@@ -66,59 +63,18 @@ export function Careers() {
 }
 
 const EMPTY_QUOTE = { name: '', email: '', phone: '', service: '', message: '', website: '' };
+export interface Prefill { job: string; n: number }
 
-// "Copy location link" for visitors without Google Maps, plus sharing the link on WhatsApp
-function LocationTools({ link }: { link: string }) {
-  const [copied, setCopied] = useState('');
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied('Location link copied'); }
-    catch { window.prompt('Copy this location link:', link); }
-    window.setTimeout(() => setCopied(''), 3000);
-  };
-  return (
-    <div className="loc-tools">
-      <a className="loc-btn" href={link} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Open in Google Maps</a>
-      <button className="loc-btn" type="button" onClick={copy}>Copy location link</button>
-      <a className="loc-btn" href={`https://wa.me/?text=${encodeURIComponent(`${site.company?.full_name ?? ''} head office: ${link}`)}`} target="_blank" rel="noopener"><WhatsAppIcon /> Send location on WhatsApp</a>
-      <span className="loc-msg" role="status" aria-live="polite">{copied}</span>
-    </div>
-  );
-}
-
-// Written contact details and directions: easy for screen readers, and for anyone without maps
-function ContactDetails({ maps }: { maps: string }) {
-  return (
-    <div className="container contact-details">
-      <div className="cd">
-        <h4><Icon name="pin" size={18} /> Head office</h4>
-        <p><b>{ct.address}</b>{ct.po_box && <><br />{ct.po_box}</>}</p>
-        {ct.directions && <p>{ct.directions}</p>}
-        {maps && <LocationTools link={maps} />}
-      </div>
-      <div className="cd">
-        <h4><Icon name="mail" size={18} /> Email</h4>
-        <p><a href={`mailto:${ct.email ?? ''}`}>{ct.email}</a></p>
-        <p className="muted">For quotes, documents and general enquiries.</p>
-      </div>
-      <div className="cd">
-        <h4><Icon name="phone" size={18} /> Call or WhatsApp</h4>
-        <p>Call: <a href={telHref(ct.call)}>{ct.call}</a></p>
-        <p>WhatsApp: <a href={wa} target="_blank" rel="noopener">{ct.whatsapp}</a></p>
-      </div>
-      <div className="cd">
-        <h4><Icon name="clock" size={18} /> Office hours</h4>
-        <p>{ct.office_hours}</p>
-        {ct.hours_note && <p className="muted">{ct.hours_note}</p>}
-      </div>
-    </div>
-  );
-}
-
-export function Contact() {
+export function Contact({ prefill }: { prefill: Prefill | null }) {
   const [f, setF] = useState(EMPTY_QUOTE);
   const [status, setStatus] = useState<FormStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof EMPTY_QUOTE) => (v: string) => setF(x => ({ ...x, [k]: v }));
+
+  // "Apply" in Careers fills the form in as a job application
+  useEffect(() => {
+    if (prefill) setF(x => ({ ...x, service: 'Job Application', message: `I would like to apply for the position: ${prefill.job}` }));
+  }, [prefill]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -129,7 +85,7 @@ export function Contact() {
     setBusy(false);
   };
 
-  const services = [...list(site.services?.items).map(s => s.title || ''), 'Other'];
+  const services = [...list(site.services?.items).map(s => s.title || ''), 'Job Application', 'Other'];
   const maps = extUrl(ct.google_maps_url);
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(ct.map_search || 'Nairobi, Kenya')}&z=17&output=embed`;
 
@@ -156,7 +112,6 @@ export function Contact() {
               <Honeypot value={f.website} onChange={set('website')} />
               <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Submit'}</button>
               <small className="consent">By submitting, you agree to our <a href="/privacy/">Privacy Policy</a>.</small>
-              <small className="consent">Looking for a job? <a href={applyHref()}>Apply on our Careers page</a> instead.</small>
               <StatusMessage status={status} />
               <div className="emergency"><span>24/7 Call Line</span><a href={telHref(ct.call)}>{ct.call}</a></div>
               <a className="emergency" style={{ background: '#25d366', marginTop: 8 }} href={wa} target="_blank" rel="noopener"><span>Chat on WhatsApp</span><span>{ct.whatsapp}</span></a>
@@ -164,7 +119,6 @@ export function Contact() {
           </div>
         </div>
       </div>
-      <ContactDetails maps={maps} />
     </section>
   );
 }
@@ -196,7 +150,7 @@ const SOCIAL: Record<string, [string, string]> = {
   facebook: ['Facebook', 'f'], x: ['X', 'X'], linkedin: ['LinkedIn', 'in'], instagram: ['Instagram', 'ig'], tiktok: ['TikTok', 'tk'], youtube: ['YouTube', 'yt'],
 };
 
-export function Info({ page = 'home' }: { page?: 'home' | 'blog' | 'careers' }) {
+export function Info({ page = 'home' }: { page?: 'home' | 'blog' }) {
   const c = site.company || {};
   const h = (x: string) => (page === 'home' ? x : `/${x}`);
   const maps = extUrl(ct.google_maps_url);
@@ -214,7 +168,7 @@ export function Info({ page = 'home' }: { page?: 'home' | 'blog' | 'careers' }) 
           <h3>Quick Links</h3>
           <ul>
             <li><a href={h('#home')}>Home</a></li><li><a href={h('#about')}>About Us</a></li><li><a href={h('#services')}>Services</a></li>
-            <li><a href={h('#guards')}>Our Team</a></li><li><a href="/blog/">Blog</a></li><li><a href="/careers/">Careers</a></li>
+            <li><a href={h('#guards')}>Our Team</a></li><li><a href="/blog/">Blog</a></li><li><a href={h('#careers')}>Careers</a></li>
             <li><a href={h('#contact')}>Contact Us</a></li>
           </ul>
         </div>

@@ -27,7 +27,6 @@ async function tcpClient() {
 
 // ---------- in-memory store (local development only) ----------
 const mem = globalThis.__rassMem || (globalThis.__rassMem = { kv: new Map(), z: new Map(), exp: new Map() });
-const zset = key => { if (!mem.z.has(key)) mem.z.set(key, new Map()); return mem.z.get(key); };
 function memCmd([cmd, ...a]) {
   const now = Date.now();
   for (const [k, t] of mem.exp) if (t <= now) { mem.kv.delete(k); mem.exp.delete(k); }
@@ -44,17 +43,17 @@ function memCmd([cmd, ...a]) {
     case 'INCR': { const v = Number(mem.kv.get(a[0]) || 0) + 1; mem.kv.set(a[0], String(v)); return v; }
     case 'EXPIRE': mem.exp.set(a[0], now + Number(a[1]) * 1000); return 1;
     case 'TTL': return !mem.kv.has(a[0]) ? -2 : mem.exp.has(a[0]) ? Math.ceil((mem.exp.get(a[0]) - now) / 1000) : -1;
-    case 'ZADD': zset(a[0]).set(a[2], Number(a[1])); return 1;
-    case 'ZREM': return a.slice(1).reduce((n, id) => n + (zset(a[0]).delete(id) ? 1 : 0), 0);
-    case 'ZCARD': return zset(a[0]).size;
+    case 'ZADD': mem.z.set(a[2], Number(a[1])); return 1;
+    case 'ZREM': return a.slice(1).reduce((n, id) => n + (mem.z.delete(id) ? 1 : 0), 0);
+    case 'ZCARD': return mem.z.size;
     case 'ZRANGE': case 'ZREVRANGE': {
-      const ids = [...zset(a[0]).entries()].sort((x, y) => cmd.toUpperCase() === 'ZRANGE' ? x[1] - y[1] : y[1] - x[1]).map(e => e[0]);
+      const ids = [...mem.z.entries()].sort((x, y) => cmd.toUpperCase() === 'ZRANGE' ? x[1] - y[1] : y[1] - x[1]).map(e => e[0]);
       const end = Number(a[2]) < 0 ? ids.length + Number(a[2]) : Number(a[2]);
       return ids.slice(Number(a[1]), end + 1);
     }
     case 'ZREMRANGEBYSCORE': {
-      const max = Number(a[2]); let n = 0; const z = zset(a[0]);
-      for (const [id, sc] of z) if (sc <= max) { z.delete(id); n++; }
+      const max = Number(a[2]); let n = 0;
+      for (const [id, sc] of mem.z) if (sc <= max) { mem.z.delete(id); n++; }
       return n;
     }
     default: throw new Error('Unsupported dev command ' + cmd);
@@ -134,70 +133,4 @@ export async function hit(key, windowSeconds) {
   const [n, ttl] = await redis(['INCR', key], ['TTL', key]);
   if (Number(ttl) < 0) await redis(['EXPIRE', key, String(windowSeconds)]);
   return Number(n);
-}
-
-// ---------- job applications (from /careers/) ----------
-// Each application is one record; an attached CV or certificate is stored separately so lists stay small.
-const APP = id => `app:${id}`;
-const APP_FILE = id => `appfile:${id}`;
-const APP_INDEX = 'applications';
-const FILE_INDEX = 'appfiles';
-// Applications delete themselves after this many months (Privacy Policy). Override with APP_RETENTION_MONTHS in Vercel.
-const APP_RETENTION_MS = Math.max(1, Number(process.env.APP_RETENTION_MONTHS) || 6) * 30.44 * 24 * 3600 * 1000;
-export const MAX_APPLICATIONS = Math.max(50, Number(process.env.MAX_APPLICATIONS) || 1000);
-// Attached files are the big items; keep at most this many so the free database never fills up
-export const MAX_APP_FILES = Math.max(5, Number(process.env.MAX_APP_FILES) || 20);
-const appSecondsLeft = rec => String(Math.max(60, Math.ceil((Number(rec.ts) + APP_RETENTION_MS - Date.now()) / 1000)));
-
-// How many attached files are stored right now (old entries are pruned first)
-export async function countAppFiles() {
-  const [, n] = await redis(['ZREMRANGEBYSCORE', FILE_INDEX, '-inf', String(Date.now() - APP_RETENTION_MS)], ['ZCARD', FILE_INDEX]);
-  return Number(n);
-}
-
-export async function addApplication(rec, file) {
-  const ttl = appSecondsLeft(rec);
-  const cmds = [
-    ['SET', APP(rec.id), JSON.stringify(rec), 'EX', ttl],
-    ['ZADD', APP_INDEX, String(rec.ts), rec.id],
-    ['ZREMRANGEBYSCORE', APP_INDEX, '-inf', String(Date.now() - APP_RETENTION_MS)],
-  ];
-  if (file) cmds.push(['SET', APP_FILE(rec.id), JSON.stringify(file), 'EX', ttl], ['ZADD', FILE_INDEX, String(rec.ts), rec.id]);
-  cmds.push(['ZCARD', APP_INDEX]);
-  const out = await redis(...cmds);
-  const extra = Number(out[out.length - 1]) - MAX_APPLICATIONS;
-  if (extra > 0) {
-    const [old] = await redis(['ZRANGE', APP_INDEX, '0', String(extra - 1)]);
-    if (old && old.length) await redis(['DEL', ...old.map(APP), ...old.map(APP_FILE)], ['ZREM', APP_INDEX, ...old], ['ZREM', FILE_INDEX, ...old]);
-  }
-}
-
-export async function listApplications(limit = 1000) {
-  const [ids] = await redis(['ZREVRANGE', APP_INDEX, '0', String(limit - 1)]);
-  if (!ids || !ids.length) return [];
-  const [vals] = await redis(['MGET', ...ids.map(APP)]);
-  return vals.map(v => { try { return v ? JSON.parse(v) : null; } catch { return null; } }).filter(Boolean);
-}
-
-export async function getApplication(id) {
-  const [v] = await redis(['GET', APP(id)]);
-  return v ? JSON.parse(v) : null;
-}
-
-export async function getApplicationFile(id) {
-  const [v] = await redis(['GET', APP_FILE(id)]);
-  return v ? JSON.parse(v) : null;
-}
-
-export async function saveApplication(rec) {
-  await redis(['SET', APP(rec.id), JSON.stringify(rec), 'EX', appSecondsLeft(rec)]);
-}
-
-// Deleting only the file frees space but keeps the application details
-export async function deleteApplicationFile(id) {
-  await redis(['DEL', APP_FILE(id)], ['ZREM', FILE_INDEX, id]);
-}
-
-export async function deleteApplication(id) {
-  await redis(['DEL', APP(id), APP_FILE(id)], ['ZREM', APP_INDEX, id], ['ZREM', FILE_INDEX, id]);
 }

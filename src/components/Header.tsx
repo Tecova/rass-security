@@ -4,16 +4,16 @@ import { site, img } from '../lib/format';
 // Section links on the home page; "Blog" is its own page
 const LINKS: [string, string][] = [
   ['#home', 'Home'], ['#about', 'About Us'], ['#services', 'Services'], ['#guards', 'Our Team'],
-  ['#why', 'Why Us'], ['/careers/', 'Careers'], ['/blog/', 'Blog'], ['#contact', 'Contact Us'],
+  ['#why', 'Why Us'], ['#careers', 'Careers'], ['/blog/', 'Blog'], ['#contact', 'Contact Us'],
 ];
 
 // page="home" scrolls within the page; on other pages (the blog) links go back to the home page
-export default function Header({ page = 'home' }: { page?: 'home' | 'blog' | 'careers' }) {
+export default function Header({ page = 'home' }: { page?: 'home' | 'blog' }) {
   const c = site.company || {};
   const onHome = page === 'home';
   const href = (h: string) => (h.startsWith('#') && !onHome ? `/${h}` : h);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(onHome ? 0 : LINKS.findIndex(([h]) => h === `/${page}/`));
+  const [active, setActive] = useState(onHome ? 0 : LINKS.findIndex(([h]) => h === '/blog/'));
 
   // Highlight the menu link of the section being viewed
   useEffect(() => {

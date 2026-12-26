@@ -38,7 +38,6 @@ collections:
               - { label: "Email", name: email, widget: string }
               - { label: "Office address", name: address, widget: string }
               - { label: "P.O. Box", name: po_box, widget: string, required: false }
-              - { label: "Written directions to the office", name: directions, widget: text, required: false, hint: "Shown as plain text under Contact, for visitors who can't use maps (and screen readers)" }
               - { label: "Office hours", name: office_hours, widget: string }
               - { label: "Hours note", name: hours_note, widget: string, required: false }
               - { label: "Map location (as you'd search on Google Maps)", name: map_search, widget: string }
@@ -210,24 +209,6 @@ collections:
                   - { label: "Client name or role", name: name, widget: string }
                   - { label: "Place / organisation", name: place, widget: string, required: false }
 
-          - label: Clients (logos)
-            name: clients
-            widget: object
-            hint: "Add logos only with each client's written permission. The section stays hidden until at least one logo is added."
-            fields:
-              - { label: "Small label", name: label, widget: string }
-              - { label: Heading, name: heading, widget: string }
-              - { label: Text, name: text, widget: string, required: false }
-              - label: Clients
-                name: items
-                widget: list
-                required: false
-                summary: "{{fields.name}}"
-                fields:
-                  - { label: "Client name", name: name, widget: string }
-                  - { label: "Logo (PNG or SVG with transparent background works best)", name: logo, widget: image }
-                  - { label: "Client website (optional)", name: url, widget: string, required: false }
-
           - label: Industries we serve
             name: industries
             widget: object
@@ -272,8 +253,6 @@ collections:
               - { label: Heading, name: heading, widget: string }
               - { label: Text, name: text, widget: text }
               - { label: "Warning note", name: warning, widget: string, required: false }
-              - { label: "Application form heading (Careers page)", name: apply_heading, widget: string, required: false }
-              - { label: "Application form intro (Careers page)", name: apply_text, widget: text, required: false }
               - label: Jobs
                 name: jobs
                 widget: list
