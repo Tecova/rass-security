@@ -2,7 +2,7 @@
 
 Website for Riseup Antenna Security Services (RASS), a private security, surveillance and security technology company in Kenya.
 
-Live site: https://rass-security.vercel.app (moving to https://www.rass.co.ke once the domain is connected in Vercel)
+Live site: https://www.rass.co.ke
 Contact: riseupantennas@gmail.com · Call 0706 673 220 · WhatsApp 0706 673 220
 
 ## Admin area
@@ -50,4 +50,4 @@ Every time the live site is published (including a blog post saved in the editor
 - updates `sitemap.xml` and the blog feed `blog/feed.xml`;
 - sends the changed pages to Bing and other IndexNow search engines (`scripts/notify-search.mjs`);
 - pings Google's WebSub hub with the blog feed so Google hears about new posts straight away.
-Submit both `/sitemap.xml` and `/blog/feed.xml` (on the live address) in Google Search Console once.
+Submit both `https://www.rass.co.ke/sitemap.xml` and `https://www.rass.co.ke/blog/feed.xml` in Google Search Console once.

@@ -10,8 +10,8 @@ backend:
     uploadMedia: "Upload {{path}} via admin"
     deleteMedia: "Delete {{path}} via admin"
 
-site_url: https://rass-security.vercel.app
-display_url: https://rass-security.vercel.app
+site_url: https://www.rass.co.ke
+display_url: https://www.rass.co.ke
 logo_url: /assets/rass-logo.webp
 
 media_folder: assets/uploads
