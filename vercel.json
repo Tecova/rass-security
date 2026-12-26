@@ -76,6 +76,16 @@
       "source": "/admin/cms",
       "destination": "/admin/cms/",
       "permanent": true
+    },
+    {
+      "source": "/admin/applications",
+      "destination": "/admin/applications/",
+      "permanent": true
+    },
+    {
+      "source": "/careers",
+      "destination": "/careers/",
+      "permanent": true
     }
   ]
 }

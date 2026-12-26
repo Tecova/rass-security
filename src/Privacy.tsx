@@ -29,27 +29,27 @@ export default function Privacy() {
         <h2>2. What we collect</h2>
         <ul>
           <li><strong>Quote and contact requests:</strong> your name, phone number, email address (optional), the service you need and your message.</li>
-          <li><strong>Job applications</strong> sent through the form: the same details, plus anything you choose to include in your message.</li>
+          <li><strong>Job applications</strong> sent through our Careers page: your name, phone number, email (optional), the position, your town, your experience, whether you hold a PSRA registration and a Certificate of Good Conduct, your message, and any CV or certificate you choose to attach.</li>
           <li><strong>Newsletter sign-ups:</strong> your email address.</li>
           <li><strong>WhatsApp, phone and email:</strong> if you contact us this way, we receive your number or address and what you send us.</li>
         </ul>
-        <p>We do not use advertising or tracking cookies, and we do not ask for ID numbers, payment details or other sensitive data on this website.</p>
+        <p>We do not use advertising or tracking cookies, and we do not ask for ID numbers, payment details or other sensitive data on this website. Please do not attach your ID card to a job application: we check it in person at the interview.</p>
 
         <h2>3. Why we use it</h2>
         <ul>
           <li>To reply to your enquiry, visit your site, and prepare and send you a quote (steps you ask us to take before a contract).</li>
-          <li>To consider your job application.</li>
+          <li>To consider your job application, with your consent, which you give when you apply.</li>
           <li>To send our newsletter, only if you subscribed (your consent, which you can withdraw at any time).</li>
           <li>To keep the website secure and prevent spam and abuse (our legitimate interests).</li>
         </ul>
         <p>We do <strong>not</strong> sell your personal data or share it with others for their marketing.</p>
 
         <h2>4. Who can see it and where it is stored</h2>
-        <p>Only authorised {short} staff can see enquiries, through a password-protected admin page. Our website and its database are run by trusted service providers (Vercel and Redis) that may store data on servers outside Kenya. Where this happens we rely on their security safeguards and contractual protections, as the Data Protection Act requires.</p>
+        <p>Only authorised {short} staff can see enquiries and job applications, through a password-protected admin page. Our website and its database are run by trusted service providers (Vercel and Redis) that may store data on servers outside Kenya. Where this happens we rely on their security safeguards and contractual protections, as the Data Protection Act requires.</p>
         <p>When you tap a WhatsApp, phone or email button, that conversation is handled by WhatsApp (Meta), your phone network or your email provider under their own privacy policies.</p>
 
         <h2>5. How long we keep it</h2>
-        <p>We keep enquiries and job applications for up to <strong>{months} months</strong>, unless you become a client, in which case we keep records as long as needed for our contract and legal obligations. Newsletter emails are kept until you unsubscribe. After that, we delete the data.</p>
+        <p>We keep job applications and any attached files for up to <strong>6 months</strong>, then delete them automatically; we may delete attached files sooner once we have reviewed them. We keep enquiries for up to <strong>{months} months</strong>, unless you become a client or an employee, in which case we keep records as long as needed for our contract and legal obligations. Newsletter emails are kept until you unsubscribe. After that, we delete the data.</p>
 
         <h2>6. Your rights</h2>
         <p>Under the Data Protection Act, 2019 you have the right to:</p>

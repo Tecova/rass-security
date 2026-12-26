@@ -33,7 +33,7 @@ export function About() {
               <div><h4>Our Mission</h4><p>{a.mission}</p></div>
               <div><h4>Our Vision</h4><p>{a.vision}</p></div>
             </div>
-            <a href="#contact" className="more">Read More <MoreArrow /></a>
+            <a href="#svc-list" className="more">Explore Our Services <MoreArrow /></a>
           </div>
         </Reveal>
       </div>
@@ -66,7 +66,6 @@ export function Services() {
             <a href="#contact" className="more light" style={{ marginTop: 16 }}>Get a Free Quote <MoreArrow /></a>
           </Reveal>
         </div>
-        <div className="center-btn"><a href="#contact" className="more">Read More <MoreArrow /></a></div>
       </div>
     </section>
   );
@@ -98,7 +97,7 @@ export function Team() {
         <div className="track" id="guardTrack" ref={track}>
           {list(t.members).map((m, i) => (
             <div className="g-item" key={i}>
-              <div className="g-box" style={bg(m.image, m.image_position)}><div className="cap"><h4>{m.title}</h4><a href="#services">View More</a></div></div>
+              <div className="g-box" style={bg(m.image, m.image_position)}><div className="cap"><h4>{m.title}</h4></div></div>
             </div>
           ))}
         </div>
@@ -172,9 +171,30 @@ export function Stories() {
           </div>
           {st.note && <small className="note">{st.note}</small>}
           {review && <a className="review-btn" href={review} target="_blank" rel="noopener"><StarIcon /> Review us on Google</a>}
-          <a href="#contact" className="more">Read More <MoreArrow /></a>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+// Client logos: shown only once at least one logo is added in the editor (with the client's permission)
+export function Clients() {
+  const cl = site.clients || {};
+  const items = list(cl.items).filter(x => x.logo);
+  if (!items.length) return null;
+  return (
+    <section className="clients layout_padding">
+      <div className="container">
+        <Heading label={cl.label} title={cl.heading} variant="center" />
+        {cl.text && <p className="clients-text">{cl.text}</p>}
+        <ul className="logo-row">
+          {items.map((x, i) => {
+            const logo = <img src={img(x.logo)} alt={x.name || 'Client logo'} loading="lazy" />;
+            const link = extUrl(x.url);
+            return <li key={i}>{link ? <a href={link} target="_blank" rel="noopener" title={x.name}>{logo}</a> : logo}</li>;
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
