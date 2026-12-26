@@ -495,7 +495,7 @@
     "logo": "assets/rass-logo.webp"
   },
   "seo": {
-    "site_url": "https://www.rass.co.ke",
+    "site_url": "https://rass-security.vercel.app",
     "title": "RASS | Riseup Antenna Security Services, Thika,Kenya",
     "description": "Riseup Antenna Security Services (RASS) – Thika-based security company: trained guards, dog patrols, CCTV, alarms, access control, electric fencing, GPS tracking and event security. Call or WhatsApp 0706 673 220.",
     "share_image": "assets/rass-team.jpg",

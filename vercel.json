@@ -57,17 +57,6 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "rass-security.vercel.app"
-        }
-      ],
-      "destination": "https://www.rass.co.ke/:path*",
-      "permanent": true
-    },
-    {
       "source": "/admin",
       "destination": "/admin/",
       "permanent": true
